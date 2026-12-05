@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ImóvelCase</title>
+<meta name="theme-color" content="#2F4542">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ImóvelCase">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Marcellus&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: elegante e prático — o escritório de bolso de um corretor.
+   IDEA: a pasta do corretor: fichas, autorizações e recibos com a marca dele.
+   PICTURE: a agenda do dia e as fichas dos imóveis são a própria tela.
+   COLOUR and TYPE: dourado e verde-petróleo da logo do Fábio; Marcellus + Montserrat.
+   LAYOUT: cabeçalho com a logo, conteúdo em coluna, barra de abas embaixo. */
+:root{color-scheme:light;--bg:#FAF8F4;--card:#fff;--ink:#1F2D2B;--mute:#66716F;--line:#E7E1D6;--pet:#2F4542;--pet2:#3E5A56;--gold:#C8A06B;--gold2:#A9824E;--soft:#F3EDE2;--ok:#2E7D5B;--bad:#B4442F;--warn:#B7832B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+header.top img{height:34px;width:auto;max-width:62vw;object-fit:contain}
+header.top .plano{margin-left:auto;font-size:12px;color:var(--pet);background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:99px;white-space:nowrap}
+main{max-width:860px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+.titulo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+.titulo h1{font-size:30px;color:var(--pet)}
+.titulo small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pet);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;color:#C9D3D0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;min-height:52px;cursor:pointer;border-radius:10px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+nav.tabs button.on{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--pet);background:var(--pet);color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#22302E}
+.btn.ghost{background:transparent;color:var(--pet)}
+.btn.zap{background:#1F8A4C;border-color:#1F8A4C}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn:focus-visible,nav.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.card.click{cursor:pointer}
+.card h3{font-size:19px;color:var(--pet)}
+.meta{color:var(--mute);font-size:13px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--pet);border:1px solid var(--line);white-space:nowrap}
+.chip.gold{background:#F6ECDD;color:#7A5A2C;border-color:#EAD9BF}
+.chip.ok{background:#E3F2EA;color:var(--ok);border-color:#C9E6D6}
+.chip.bad{background:#F8E5E1;color:var(--bad);border-color:#EFCBC3}
+.chip.warn{background:#FBF0DB;color:#8A5E12;border-color:#F0DDB5}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.filtros button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:13px;cursor:pointer;min-height:36px}
+.filtros button.on{background:var(--pet);color:#fff;border-color:var(--pet)}
+.dia{font-family:Marcellus,serif;color:var(--gold2);font-size:16px;margin:16px 0 8px;display:flex;gap:8px;align-items:center}
+.dia:after{content:"";flex:1;height:1px;background:var(--line)}
+.ag{display:grid;grid-template-columns:64px 1fr;gap:12px}
+.ag .hora{font-family:Marcellus,serif;font-size:24px;color:var(--pet);line-height:1}
+.ag.feito{opacity:.55}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--pet);color:#fff;border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(22px,5vw,28px);color:var(--gold);white-space:nowrap}
+.kpi span{font-size:13px;color:#D5DEDB}
+.kpi.claro{background:var(--card);color:var(--ink);border:1px solid var(--line)}.kpi.claro b{color:var(--pet)}.kpi.claro span{color:var(--mute)}
+.thumb{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--soft);flex:none}
+.imv{display:flex;gap:12px}
+.preco{font-weight:700;color:var(--pet);white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.mais .card{display:flex;gap:12px;align-items:flex-start}
+.mais .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.mais .ic svg{width:24px;height:24px;stroke:var(--pet);fill:none;stroke-width:1.7}
+.lock{opacity:.8}
+.vazio{text-align:center;color:var(--mute);padding:28px 10px;border:1px dashed var(--line);border-radius:16px}
+.aviso{background:#F6ECDD;border:1px solid #EAD9BF;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.aviso.bad{background:#F8E5E1;border-color:#EFCBC3}
+/* folha (modal) */
+#veu{position:fixed;inset:0;background:rgba(20,30,28,.45);z-index:50;display:none}
+#folha{position:fixed;z-index:60;left:0;right:0;bottom:0;max-height:92vh;background:var(--bg);border-radius:20px 20px 0 0;display:none;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
+@media(min-width:760px){#folha{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);border-radius:20px;max-height:90vh}}
+#folha.on,#veu.on{display:flex}#veu.on{display:block}
+#folha header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+#folha header h2{font-size:22px;color:var(--pet);flex:1}
+#folha .corpo{overflow:auto;padding:14px 16px}
+#folha footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);justify-content:flex-end}
+.x{border:0;background:var(--soft);width:40px;height:40px;border-radius:12px;font-size:22px;cursor:pointer;color:var(--pet)}
+label.f{display:block;margin-bottom:10px;font-size:13px;color:var(--mute);font-weight:500}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
+label.f textarea{min-height:84px;resize:vertical}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px;margin:0 0 12px}
+legend{font-family:Marcellus,serif;color:var(--gold2);padding:0 6px}
+.ck{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ck:last-child{border:0}
+.tri{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tri button{border:0;background:var(--card);padding:6px 9px;font-size:12px;cursor:pointer;min-height:34px}
+.tri button.s-ok{background:var(--ok);color:#fff}.tri button.s-bad{background:var(--bad);color:#fff}.tri button.s-nd{background:#D9D3C8}
+.fotos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.fotos img{height:200px;border-radius:14px;scroll-snap-align:start;flex:none;max-width:85%;object-fit:cover}
+.fotos.mini img{height:72px;width:72px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.step{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.step div{display:flex;align-items:center;justify-content:space-between}.step button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:20px;color:var(--pet);cursor:pointer}
+.step input{width:38px;text-align:center;border:0;background:transparent;font-size:17px;font-weight:600}
+.modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}.modos button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 6px;cursor:pointer;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.modos button b{font-size:13px;color:var(--pet)}.modos button small{font-size:11px;color:var(--mute)}.modos button.on{background:var(--pet);border-color:var(--pet)}.modos button.on b,.modos button.on small{color:#fff}
+.itens{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.it{position:relative}.it input{position:absolute;opacity:0;inset:0;cursor:pointer}.it span{display:inline-block;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;min-height:36px;line-height:20px}
+.it input:checked+span{background:var(--pet);color:#fff;border-color:var(--pet)}.it input:focus-visible+span{outline:3px solid var(--gold)}
+.ajuda summary{cursor:pointer;list-style:none}.ajuda summary::-webkit-details-marker{display:none}.ajuda summary h3:after{content:" +";color:var(--gold2)}.ajuda[open] summary h3:after{content:" −"}.ajuda ol{margin:10px 0 0;padding-left:20px}.ajuda li{margin-bottom:6px}
+.sigpad{background:#fff;border:1px dashed var(--gold2);border-radius:14px;width:100%;height:200px;touch-action:none;display:block}
+.pilula h3{font-size:20px}
+.pilula p{margin:.4em 0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:90;display:none;max-width:90vw;text-align:center}
+.rod{text-align:center;color:var(--mute);font-size:12px;margin-top:24px}
+/* documento */
+.doc{background:#fff;color:#1b1b1b;border:1px solid var(--line);border-radius:6px;padding:28px 30px;font-size:14px;line-height:1.6;position:relative;overflow:hidden}
+.doc::after{content:'DEMONSTRAÇÃO · SEM VALIDADE';position:absolute;left:-20%;right:-20%;top:38%;text-align:center;transform:rotate(-28deg);font:700 46px Montserrat,sans-serif;letter-spacing:.06em;color:rgba(180,40,40,.13);pointer-events:none;white-space:nowrap}
+#teste{place-items:start center!important}#teste .ativ-box{margin:auto 0}
+.planos{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}.planos th,.planos td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:center}.planos td:first-child,.planos th:first-child{text-align:left}.planos th{background:#16325C;color:#FAF6EC;font-size:12px}.planos th.pro{background:#C9A24A;color:#16325C}.planos td.s{color:#1E7A4C;font-weight:700}.planos td.n{color:#B9B2A4}.planos tr.grupo td{background:var(--soft);font-weight:600;color:var(--pet);font-size:12px;text-align:left}
+#teste{position:fixed;inset:0;z-index:210;background:#16325C;display:grid;place-items:center;padding:20px;overflow:auto}
+#teste .ativ-box{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;max-width:440px;width:100%}
+#teste .marca{background:#16325C;border-radius:14px;padding:14px;margin:-6px -6px 14px}#teste .marca .marca-ic{width:60px;height:60px;border-radius:14px}#teste .marca b{font-size:32px}
+#teste h2{color:var(--pet);font-size:22px;margin-bottom:6px}#teste p{font-size:14px}#teste ul{font-size:14px;padding-left:18px;margin:6px 0 12px}
+header.top .plano.fim{color:#fff;background:#B23A3A;border-color:#B23A3A}
+.doc .cab{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--gold);padding-bottom:10px;margin-bottom:18px}
+.doc .cab img{height:44px;max-width:60%;object-fit:contain}
+.doc .cab div{text-align:right;font-size:11px;color:#555}
+.doc h2{text-align:center;font-size:20px;letter-spacing:.04em;color:var(--pet);margin-bottom:16px}
+.doc p{text-align:left;margin:0 0 10px}
+@media(max-width:600px){.doc{padding:18px 14px}.doc .cab img{height:34px}}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13px}
+.doc td,.doc th{border:1px solid #ddd;padding:6px 8px;text-align:left}
+.doc .pt-capa{text-align:center;page-break-after:always;break-after:page;padding-top:10px}
+.doc .pt-capa h2{font-size:22px;margin:18px 0 4px}
+.doc .pt-sub{text-align:center!important;font-size:12px;color:#666;margin-bottom:18px}
+.doc .pt-capa-foto{width:100%;max-height:330px;object-fit:cover;border-radius:6px;margin:6px 0 18px}
+.doc .pt-capa-tab th{width:34%}
+.doc .pt-sec{font-family:Marcellus,serif;color:#2F4542;font-size:16px;line-height:1.3;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #e4dccb;break-after:avoid;page-break-after:avoid}
+.doc .pt-sec span{color:#C8A06B;font-size:16px}
+.doc .pt-bloco{break-inside:avoid;page-break-inside:avoid}
+.doc .pt-fotos{display:grid;gap:6px;margin:6px 0}
+.doc .pt-fotos img{width:100%;object-fit:cover;border-radius:4px;break-inside:avoid}
+.doc .pt-leg{font-size:12px;color:#666}
+.doc .pt-res th{width:34%}
+.doc table{break-inside:auto}.doc tr{break-inside:avoid}
+.doc .ass{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-top:34px}
+.doc .ass div{text-align:center;font-size:12px}
+.doc .ass img{height:70px;display:block;margin:0 auto -6px;max-width:100%}
+.doc .ass .ln{border-top:1px solid #333;padding-top:4px}
+.doc .rp{margin-top:26px;font-size:10px;color:#888;text-align:center}
+#abre,#ativ{position:fixed;inset:0;z-index:200;background:#16325C;color:#FAF6EC;display:grid;place-items:center;padding:24px}
+#abre.sai{opacity:0;transition:opacity .45s}
+.marca{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.marca-ic{width:104px;height:104px;border-radius:24px;box-shadow:0 0 0 1px rgba(201,162,74,.35)}
+.marca b{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:44px;line-height:1;color:#FAF6EC}.marca small{color:#C9A24A;font-size:13px}.marca i{font-style:normal;color:#C9D3E0;font-size:12px;letter-spacing:.02em}
+#ativ .ativ-box{background:var(--bg);color:var(--ink);border-radius:20px;padding:22px;max-width:420px;width:100%}
+#ativ .marca{background:#16325C;border-radius:14px;padding:14px;margin:-6px -6px 14px}#ativ .marca .marca-ic{width:60px;height:60px;border-radius:14px}#ativ .marca b{font-size:32px}
+#ativ h2{color:var(--pet);font-size:24px;margin-bottom:6px}#ativ p{font-size:14px}
+.trava{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+#print{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  #print .doc{border:0;padding:0;overflow:visible}
+  #print .doc::after{display:none}
+  #print::before{content:'DEMONSTRAÇÃO · SEM VALIDADE';position:fixed;left:-10%;right:-10%;top:45%;text-align:center;transform:rotate(-30deg);font:700 54px Montserrat,sans-serif;color:rgba(180,40,40,.14);z-index:9;white-space:nowrap}
+  #print .doc p{text-align:justify}
+  body{background:#fff}
+}
+@media (prefers-reduced-motion:no-preference){#folha.on{animation:sobe .22s ease-out}@keyframes sobe{from{opacity:.4;translate:0 30px}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img id="logoTopo" alt="Seu nome — Corretor de Imóveis">
+  <span class="plano" id="planoTopo">Teste grátis</span>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+  <button data-t="agenda"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-t="clientes"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.6 5.2"/></svg>Clientes</button>
+  <button data-t="imoveis"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>Imóveis</button>
+  <button data-t="docs"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Documentos</button>
+  <button data-t="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mais</button>
+</nav>
+<div id="veu"></div>
+<section id="folha" role="dialog" aria-modal="true"><header><h2 id="fTit"></h2><button class="x" id="fX" aria-label="Fechar">×</button></header><div class="corpo" id="fCorpo"></div><footer id="fRod"></footer></section>
+<div id="toast"></div>
+<div id="print"></div>
+
+<script>
+{
+let LOGO_DEMO = '';
+const MARCA_SVG = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAmfklEQVR42u2deZhV1ZW337X3OXe+VUUVBcikoKIoEJBgEo3i0MRo0t0msaJRtDPanc7U3YnpNkMjSScxiRnazFOnHROnL9oZjANiqW0nooIoKIiCyGQVUMOtutM5Z+/vj3NvUUUVo0BqOOt56gmGoi6c+9611m+ttdcWDoc1NWkA7rgjqP5fY2ctTFsts1AyS+B4Y4PTQFyxTENJDdZaQIjsSJhFRDC20wprwXpK9OMWXsTYlRLYla+tvLl7b+/noTI55ODdcbsBsQD1p142UQfqXBE5Q4w922KniHIEEbAmfBLGADZC4i9igihV+aUCa7HGt4Kst0qWWmsfDbRZsvOJWzZVuBWa3qsOJYhy6MC7o4ekxrlXvE1goWAvFOVmEbBBgLUBYA1WLGIrry0Seb6/oCfE2gpblfdElIhGtA5/13g5i9xt4ebWp268v4ebpqZDAqK87j/f6y/SOHfhFUrUQlALRBQm8KhSh1gVfswiGwJcGqyY0EWKVtrFWgOYB4w1N7c+dfONAzmeIwtg+OIBwJg5l50rSl8t2jnXGos1ZYsVg6Ai7zYMvKTFIFaJiokowQb+EmuCr7Usv2XJ7iwcGQDnz3dobvYb5lwyXiv3P0TUBxCF9T0//NSgo/dtWKIYAFYc18EarDW/DIz3hR3Lf72lysThBlBgkcBi03jK5eeJyC+Vdo8yfrGS10XgjRgQxYpyEsoE3lZr7Qdan77pPlikYLE9kJB8AMAsUtBsodk2zrn8GqXVzwWyNvB8RHQl3EY2MsSzAhEb+L6IqhWlFqbGzpL8tuuX9mXlUAG4aJGiebGpnXnpqNpJp9ygHfdjNigbsBaRyOuNWBBFgTFYY7UbPzs1btZJzuiTl5Ravl8Imdk3hLJf8C0O4YvH9H1Kx+cZr+Ah4kbvQGS7wrL1lJt0TVBaVioH53U8e2tblZ3XAeAiBbvgE+XOs34pgi+yPUIoTty1xtsFYYWhgwFQwFI787K6uKvvE+3Os37JR8SJnnRke4HQFyfu2MBbVvKC8zqevaW9gtmA4XjPwmH+Ig1i4678TLnxqueL4ItsX3mhY/2Sp9z4vLgrPwOxIUsHIkLmL3JoXuw3zrnsGu0mPxrlfJEdIITaBp6n3OSM5Jjpkv/T9x5i/iKHV5rNvkNwpao9ZvbCBeI491vj+0Dk+SI7GPNFOY71/be1rLj5gYE6JtI/JC+icd6GMSowK6zIGGxgox5uZAfdUxYtYm2L0Wp267JjWmAxgBk4B2y6XWCxEd+7VpzYWEwQRPBF9jpiscIEgTixseJ718JiEzI2kAesuMfRc644U2tZak1gD6xTEllke7RAlJYgsGdvX37jI71D8S7AVjcJ89GZcva/RTnHYIyN2muRHap5GtGOFusf2z2t/mb+MM9WW3WqR/Wy2IzpmNiknMSZ1i8H0WBBZIewd6ytXw6UkzhzTMfEJlhsQuaqADaHSaEVe6W1xkYjfJEdDgqtNdaKvbI3c1KNx2PnXno2EnvIGs9EwiOyw6WKRbkKWz7ntaduXUpTk1a0nCQAJpArUQosJnpQkR2mXNCgVMgaQMtJIgCN8/5uHIFZJ0KqckYlisGRHa7joFhLHq2Oa112w7Yw1FpvgdaxNMaYCL4DGyePHtYBPjJjjNaxNNZb0CNCxMjZlaO80QHd/TQlEFjwTfhriUg8AC9oQ+YAaTypKUM8tkqUMzlsu0Uf6n15PQt0l4T6tMHV0JpTxByLq8FEH+H9AFCLNf5GSuWTHR2LTTeix0fw7c+QR3iMu+QLH/+rbs49qYSj4LnNLt/6Y5qOvCLpWoIIwn3UYwIroserWGy6MlrNFaWcym6WyPYScq2FfFn4zNu7+NAZeerTlkzCct6MItc2dZJJGIq+oKMi1r6GVq0o5Rit5iow0yvbMSIA92BagR+E8P3bO7q4aF6R1i6FH4QhtzWnmDnR57qLO0nHDd0lwYkg3JsTtCFzZrqylnlYw65dLZH1NkdBV1FIxizfeV8nF55SpC0fAiYS5iyuhs6CMH28z0/f38H08T47uiMI98KfhAfbmacgGrPfm+drywvHj/P57qWdnH58mc6CoGXg7+0uCRNGBVx3cSdvn1miLS89kEY2IImOzoybdR1C/LCsaxvi8HUWhNOOL/O1phwTRgV0FPp6tWrhqlqCURIKlIQLC04uUSwLKza6OLqSQ0aPtTdmIpasTk94w9ei7kdfpasEdnYrLppX5MvvziECxXJf+IwNIdUKAtMXQmOgHAjnnlSiLmV5+IU4SsDRPcvQIgLDhxVXkfrtq3T9IAylV53fxVXnd5EvC35AH2UbGIg7UPaFtm4hFbMEpj/EO7oU75pb5Dvv6yQZs3QVI4W8uxqO1qf1CrkFLxQbX353jsveUqBQFmwFzKr5BtJxS3dJ+OztNXz4l3U8v8VhVNrim4HD+OnHl/nupZ0cP84Pc8gIwp7Pqk4fNeuaSOmGXq8hY/j6ezs5Y5rHznwISu9Pp2+gIW15bpPDVbfVsK7FwQuEB1bFGZWyzD3GI1+WXXtfK/Dmy8JRdYazTyyzaovDhu2aZCwKxwAjHkBHwc5uYeZEn+sv6+DohoHFhrVQm7LcvyrONXdnac1p0nHbUyNsXhMnMMK8qR7GCmZ3ceKF4uSCWUXauhVPboiRikWzvyMWwJ48rTvM0665MEc6bikMIDZEoCZhufPJBF++JwtAMhbmgrYSamM6hLAjr3jr8WWUhLmj6gVhUJkBnn9CmbqU5bG1MUTCD4GNABxZYsOY0Ct95Kw8n1zQDQjloG9+FtgQrIRr+ea9GX7WnCKbCL3e7kMHFsgkLCtedVmx0eXMaWWySUvRlx4Iq71kPxDmTfE4uiFg2XqX7rIi7ozMkDziANQKvAACK3zm/C4+cEaezoLC2r5iI6iIja6i4nN3Zbn/uTg1CRtujt+jqAs946s7NI+ujXHyBJ8pjYbucl8IpZIXzproM3OSx+PrYnQUFAl35E3TjCgAq2Ijm7Rcd3En50wv09atQrGxG3yZhGVTm+YL/6+GZS+7jErt35SLtZBwwxLMI2tjTBkdcNzYgJIftkSklxfuLgsTRhkWnFxi5asu67dr0vGRBeGIAbAqNmZM9PnmxZ1MG+eTG6AuFxioTVpWbHT551/VsGmnpjbZv8SyLwjjDhQ94Q8rE4xKG+ZM9ikHgh2gc5JJWBacXKItr1i+cWSJk2EPoFTe6M5iWI/7yrtzjKkJJ1Z6w2crobUhY7jrqST//psa/GCX2ODAb4DBUeGgwkMvxGnrVsw/sQxIzxR1T/HbCI6Gs08sU/LC9p2WMF2wEYBDW2wA5ErCRW8ssvhdOZSi38yesWGbLOlavnt/hp8+nCamLc7rnHC2lQ9AwoUVG11Wb3E47TiPbMJS2k2c9G7fjUpb/vfFONaGAA9ncTJsAdQSio2iJ3z2gi6unJ+nuywEJvy93iE34Vr8QPjGvRlueyJFTcL2KFYOzX1YpGKwZpvDyk0uc472aMwaSl5/cdJdEmZP9pk92eORtTFyxeEtToYlgFqFCX42afnqRTneNqNErig9tT96dTYycUtbt+Kq22ppfiFGQ/rwjNQbC+k4bGnXPLg6zowJPlNGBxR6QVj12gVPmNwQcOYJZVZvcdkwjMXJsANQVwZIJ9UHfOU9OU6d6tG+l7bas5scPnVLLRt3HLjYOBgI425fcTJv6sDtu5InjM4YzpxWZv12zboWh4QbATjo4esoCHOO9vjO+zqZWD9AW63iRepSlvuei7P4niwdBUU6bg9KbBz4AEgoTgR4dE0cLxBOneoB0m+sqxRU2ndvKNGeVyzf6BJ3h9ds4bAAsPf400VvDGf4HB16moFm+BKu5dd/TnLt7zM9JZMjGd4soCoK+dG1cXZ0KU6d6hF3LF4g/dp3vhHOmV6mPm1Y+nw4WzhcxMmQB7A6w1fyhb8/K8/H/qobLwhLHbvP8MUc0Mpy3b0ZftacpjZpw3U49i92WS+ZuGX5RpcVG2OcfnyZ2lT/9h2E/745R/sc0xi277qKirg79CEc0gBqFb4xrgOfPb+by0/PkyuGxbPdxUY2EbbVPnNbDUtfiDMqbQdFUl8VJ5vbNQ+sijNrksfU3dt39G3fzZrksfwVl+25UCEPZQiHLIDVtlp92vDNizs568QyO/bQVhuVsqzZ6vC5u7I8t8mlNnlk8r0DFSedRUXzmhhjagwzJviUvL2174bHbOGQBNBRsKM79AZ7muGrwleTtDy+LsbVd2bZ0qbJDjL4eouTmA49+oOr4qRiltmTPQIzwGyhLyRiu2YLl62PkY4PzfbdkAKwGoo6CsJ5M0tcc2EXdSlDvtxf6fa01Z5M8sXfZMEefFvtSOaEWoW56pLVcToKirNPLGPY82zhmSeUiWl4Yn0MYejNFg4ZAKulh6InXPrmAv/2zq4eb7C72HAdSMYs370vw0+b0yRjA8/wDWYQ03HLMxtdVm1xOP14j5qkpej1ny30ghDCxqzlifUxvEpOPFRC8pAAsDr2Xqi01T5y1t5n+LpLiq/8NsNvnk6QSdiejVYMqQNjocd+8TWHpza4nDzeZ1K9oTDAbGFXKVTIsyd7NL8wtNp3gx7A6mqMbMLytYtyLJgRFmV3FxvVttrmNs3n76rhsRdj1A8Spft6IEzHYGu75uEXYkxtDGcLiwO076riZP6JZVZtCWcLM0OgfTeoAdQK2vPCCUf5fPU9OU45xqNjgGONvoH6Xm21TW2ausPcVjuSCjnhhq25369M0JAxzJuyh/adH57sm39CmZacYtXmsH03mJdnDkoAq/tUqjN8e1yN0Uts3P10kmvuzlL0FMmYHdRi42A8oVbhyNgja+J0FhRvnVbGDtS+G2A1iGLwzhYOOgBFIAjCrQPvqczw7W01RsK1/Lw5zfUPphFCBXmgYUdrhVKVRUIiKKUO6TjWoRImQiiwlq132bhDc+oUj3TcUvb7tu92Xw2ybH2MciBh+26wOZsxpyy0gwk+Lwi7FosvzPUc9DYDiI2YA0os3/pjhtufSNKQMT3nd/f/9cIf2tlVwBqL4ygs4HkB8ZhDJpUgMGbQ1kHnTPb56kWdNGQMXQPsJDQWUjHLtg7NNXdneG6TSzo+uPLiQQVgNdx885JO3jzVY2e3oAYYo8rELR358LTa068cXGdDiVD2A6wxvPOcOSx46wwmjKnDDwxrX2nhrnuf4ImVL1GTTmIGYU3DUaH6bcgYvnpRJ7Mn++zsHrgYn45b2vOKj95Yy9Z2TUzbQeMJBw2AVSU3e7LH9xd29Duz0XuGb8VGhy/dk+XVnZpM4sDhExH8ICCViPHTr3yQt5/zxur+g55bbH2vzL9deys/unUpNZlk5QaLwSfSip4Qcyz//LZu3jW3wM5u1VOwr5oXQEPGcv0Daf77sSR1qcGTIzuDzfslHDtg/mNtOMP3x+fiXHdvms6COij4qqG+WPT4wTVX8PZz3kw+14bqtUnSGEss5vLNqy/jmRde5U8rXiKTimMGWU0j3NJl8QL46u8ybOtQvP+MPGU/FCe7nzlJuIPPk6tBBZ9reWGrw9aOcO+KF9BTSqlJWO5cluDzd2YplOWgB0iVCPlCmVknTuLd582jnO/A0RqtFVqFX66jKZc9xHG5/G9Px/OCnnxxMJZpHB3mej9Ykuabf8jgqPDKCN+EX44K/3fZenfQzRGqwaTyHBVOhCy+O0N7XjE6YxiVsiRdyzf+kOHrv8+QSYQP92BDiCih7PmcdNx43ETo1WTAlbsKa32mTRlHMuEOOu+3+4fXWBidNfzm6QSfvKWWrqLQkA6fX3W1yDMbXVKxwSVCnMH2aU66luc2u3z0xlrOPKFM0rUsWx/uW8kmw8KfOQSwx2Mu+9oLKwKuoyswDv6WSvVQ/TMbXf7xpl3P74n1LisHIXyDDsCeAc2YZWu74obHkuGYkhMq30Py8GwYhlt2dCLW7JE/i8VaRXsuT6nsk0knBqUQGQjCdLz/8xts5ZdBC2AVwpizK2muhphD87MtyUSMZ17YyI7tHdTWpAl8H6X6ZiMmMIhoVqx+hbLnhwVeGDLtu8P1/IZtDjhQXhOY8OtQPjxrLfGYw6tbd3L9jQ/gxDNorQkCg1/98gNS2TS5jg5u+Z//I5WMEQyxqYbD9fyiiehDBGEi7vLYk2sJyiVOmTWVdDaDG4vjxmK4cZdXN2/no1/8JX9e+TKZZGJQFqOHgw26TsiRnrDu6CpwwtSjOH3uNCaOrSMILC+92sIjT7zAazs6yaYTg1oBRwAOcdNaUSiWKRS9UGRIWIJJJ+PEXGdQ9oKHk434a7qCwBCPuSQTsR5FbCvdkAi+CMAjlhMG0SW/kQqOLAIwssgiACOLAIwsskiEMHJuzq0cxJJefWhGxEWmzsi8pktQlWnN6pssIlhrj0jRuef1LfhBgOf5+L7BWAMIWgmOo4m5DloJxthh24lxRiJ4pbJPd74UPoDKIQrfD4jFXNLJ2GGDMDx5JxSLHvliCaUUdTUpJoytp7E+QzIZx1pLV3eRba0dbGvtoLtQIplwSSXjGGOG3cZ8ZyR1PMqeT66jyNETRtN0wam86Q3HMmncKADWbWzltt/9H8ueXX/I22+htxW6uov4QcCUiY2c9ebpnPXm6cycNpFxo2upySTQsXDZn1/26cjlWbexhaV/foHf/HEZK9e8SjadQCs1rLzhiGjFOTqc6xs9KsvHr1jA5ReezrhxoysZmOnRY6Vikfd/5sf8dslyspnXD6FUwM/lS5jA8JZTjucDF51B0/mn4ibqgQDwAUtQKuB5fo+X1FqhYg7g0N3VzS9ue5iv/OAefGNwHT1s8sNhDWC4O1qxo72Lt585k29efSnTjpuELRcplf1eKiBsyaWzaV5ct5kz3/cVAmNf1zJwVcnd2jvzvHHWFD7zoQt41/mngsR56NEn+e2Sp3llyw4crZk74xiuvORsarIpAt/vyUfDOT6DozVuMstDjzzJwk//BC8I0EqGRTgetgCKhJqyPZfnE5cv4Gv/egnajYNfpFTye0QIu7XktKNZ8Hff4MmVL5M+yJNwWivyhTJaC5/58Dv45PvfRjpTx9atW/n4NTdwb/NKjDForRCE7nyR88+azV0/+lS432+3XZPWguf7pGvq+daP7+Lz376T+ro0wTDYP6KGq+cD6OjK8+V/fg/f+MJHUFieeGo1Tz23gVjM2eO0tI65jGuowQ/MQZ2Ec7SmI5dn0rh67vnJv3D1x99NKhFj46ub+Jsrv81vH1pOXU2KhroMtZkUNdkkk8Y3cP9jz3LDnc24iVQ/sETCn2v8PH99zmxG1aTwfRMVogcrfCJCRy7PtVddzGf+4X088n9Pcv4Hr+OCD3+Lt178H/zoliW4ycQePYjWB/dYHEezs6OLN73hWO674bO89U3TyedyFMs+V37uFzy7ZhNjG2p7pq8DYwgCg+cHpJNxbrr7cYr5btwBXl8ElLXUZJKk06EiHqxHRUe4BxS2t3XxpX96D5/80EV844e/4m8+8m0efXItcdfB0Zpf/e5P+KVyP9CEcCNRV74UelF7gPC1d3P2m07k7p/8C+PHjqK7PUcqm+U//+teljy+itH1Gcqe39/zmvCcypqXt7LmpS3oeP9SkAWsEroLJYpFD1FDce3mMAdQKSFfKHH137+Tqz76Xj79pR/z+W/dTiIRozabxFQWEJXKHqViGSV9E3mthXKhROvOThyt2d8NKo5WdHTmedOsKfzq+k+QTcfJ54ukMilefnkT37/pQUbVpvcaNrUSuvJFfr/0GUTF8P2g0g0Jv3wvQHSc5atfYUdHF67Ww0KEqOEUeoPAkEkl+GDTmXzxG//Nd355H2MaanpULpXvSSXixGIOxu46lF4VINvbutja0lEpdewn9MUyk46q56bvfJTabKoHbnFcfnbbw7TuzO2zdBIYSyad4Ce/XsqL6zaQrq1Dq7BwrrWQrq2ho62db/3iXuKugx0ml3Wp4bTEMVw6ZDj38q/z/ZsfZExFTPRut/mBYfzYOtxkvM/Es7UWcRw2bGplR3sXzn7W2qrf8uMvv59JE8dSyBdQShGLOexo3cE9Dz5NJhXf56k6ay2uo2nvzPO+f/oh9y19kvausFzUnivw0GPPcOE/fIfnXtxEMhEfNudUnOEoQjpy+XDzwW4AScUTnnTseKCvhwvfT83zL22lWCqHRzH3MSXtaMX2ti6u/od3Mv/02RRynThOeMRTxVIseXwZ6ze1Mqp2/0omxlhSyRjrXmmh6ePXM/GoerLpJLnuApu37cQiZFJD44D8iG7F7cl7WRsq3BnTJgK2T62tOofy3IuberaR7iv0dhfKzJg2kU9/+AK8Yn6XqBHAGv74yMoD/ruHgiS8l3VbawdbXmtDKUUqEQdh2J3Qc4brGY+BzDeGmkySaVOPAuP3KWMoJRjf44WXtuA6ep+HuUWEUtnj0x96O9naGopdXWgdXh0Rcx3ad3bwxMqXSSYOfLih+v0x1+m5YsJUF2ITDaQO0Vs1Bc/zOaqxjknj6gl6rVyz1uK6mp07c6zftD1M8veS/ykJyyFvmD6Zd503D79Y6PF+1hpUzGXVus1s2tZGbB8/a18fJGPtsJ4LVCNpFKtc9jnumDFka9P4ftBHAYvjsGFzK607O3HdvQsQpcKRqvf99VtIptN4ftAvl1zx/EYKxTJaCZFFACICfmA4+fgJIE6fkSZrAXF44aWt5AvlfouKdv85ZS9gTEOWvz5nNtYv9+kr9+SSazeFQwURYxGAPRcBamHG8f0FSBWSVS9uDhdW7jWUK/LFMm+cOYUpk8filb1wvW/197UiKJdYt+G1fXrSyEYQgEFgyKaTnLAHAWIDj9Xr9i1ARMLp6TPnnYhot099z1qLqxWdnXm2tLTvdzE7AnBECJCAcY21HD2+AdNHgIRbUDs7unj51ZZ9ioagUiZ548wpQNDn/hJrQbRie3sXHblqWSYicMQDKCKUPJ9jJ4+hpjaDF/QVIMrVvLJlB69t79hr2Kxe79AwKsNxR4/B+n7/iRStaevoJl8sV1b7RpBFAFbC5knHTQDl9KnLWWtBHNa8vI1cd3Gvo1gi4S1KR42uo6EuQ+D33Z5vKyXsXHcRz/ORSABHAFZFhlLCzGl7EiDCqhc37VOACILvB4wdXUssGe/fqqv8Z7HkVfLIiMAIQHZNyZx47FFgdxMgAlif1eu24Gi194xNwo7E6PoMiNrjREpY4rERfhGAYd7meaHXOnr8aEy5rwBxtKarM8+6V17DjTnY/ZhayaaTIY12oDUHEHMchKgGGAFY7YB4PsdObqS2rr8A0TGHTdt2srWlnZjr7PXMrVSgjbnOXsKrJZOOhzdvRgokAlAJeBUBItrtL0CUw9r12+jsKuAotd9XPewpR8QY6mvTPTN7URge4QBWBUg4gsUeBMjmyim4/bg0WqBYLA9Y3xMB6weMbaihriaFHwREUniEA2iMIZWMM71HgOx+fDNg1brNKKX2K2cTEdpz+RBAGSDf9APqRmWYMmE0ZS+I+BvJAIb5X+iRjpkwGuPtUsCWUIAUuwqs2/Aasf0SIOGf2drSgfH69oB7d0qUE+eNM6fg+f6A3xPZiALQZ+qkRkaNylZGsHbNADquw5bX2ti0bScxt/8puHCblurb63U1r27dQXt714AHjcLjnAFvO2MGiZgb3TEykgGsCpDpx41HnL6TydZY0Jp1G1voyOXDY5i278xfEBg6c/k+AMZch62t7azd8Briuv1abVopvGKJN805nrkzjqGrUEIr9TqPm6phG8rVcBcgApx47Pg+Y1e7fq14+dUWyn7foYLw8hqPVNLlHWfP7nt2WIUXXj/65FoQPaAiDgKDG4/zySsW9Bl8PZghCqWEXFcBzzfDEkI13O//iLkOUyc2AgO/gdvbuvoA5jqaru4iqYTLXT/8F676yAUUy15P6DaVyw7vbX4Gv1TEGaB3rLWilM9z4dtP5b0XnErLzlyldrj/qYPjaIplj85cgXNPP5kx9dkQwgjAobN7OaisvBhdnwUb9Oxg7vNdtrL8p3IxdWtbjimTGnn4V//OuMZaLvnUD/pAZowlnYzz5LMbeGzZmr3umPF9n+9+8XJOm3Mc27Z34GgdbsQa4JMgImilcLTC9wO27+ykoS7DT776Ye75+WeZPL6BsucjSkUADhUCrQm9VSYVh8D2L8FYn7fMOQ5rLNtaO+jsLvDe80+l+dfXUFeT5vwPXEvLzhyJeN8zxiJCYAL+84b7oXK/3EDhM/B86mpS3PWjT9F0/qns7OiivTOPV9kPo3rtqvb8gI6uAtvbuhhVm+aqj7yDJ//nP1h44Vu57BPf5fHl68ik4sPqTPCwvq5VZFfb7AMXnUldTXg4vOp9lAjGCzj2mHEcO7mRoyc0hjtl/vEi2ts7eMcHv866jS3UZpL9PJy1lmQ8xqoXNzN53Cjmzp5OqZDvv+xIBN/3yaYTXHTBqZwyfTJlPyDXXSBf9CiWPMqej1aK+roMb559LB9beC7XfvZiLjz/HLZs28bffPg6Hnx8dc9um+i2zCEUgqv/sAdv/FdmTp9MqVAecDGlm0xUfpVg7bqXuPgT3+PFDa9Rm03i7yG8ioQq2XU09/zkn5h3yonkc+EOmD2dU46lkoBlR2s7m19ro7OrgDGWbDrBUY11jGusBTcLlLnh9of44nfuZGdHntpMMuyqEG3JH2KHkBRtHd2sfXkrM0+eShAUUMrpe0mhsQRdeRKZNEv/90mu/Nwv2La9g9psaq9vurXhpq1Cqcwln/oBN337o5w2bwblQo4gsOjKrucqrADFrjwiMKo2TUNDzS43DaAcwPLUylV8/Ue/5XcPLSeVilOTSQxb+Ib9jelKwPcNbbk8l/7tabiuQ1BZeyYixFwHN5kiMAHX/9e9fHLxjXQXSqRT8f3a5VIN8bnuEnfe+wTphGbuzKnEUym0WILA9Nzx0btcEwQGa0JI0Q7G81n2zEt85ft384Vv3cFzazdRV5tGRIZ9IXvYb8lXKrweYeHfnsbVH7uQiWPrUI7GL3ls3d7Bw396np/f9jB/fuYlarOpnuXiB/oaQWDIdRV585zjeP9FZ3D2m6Yz6ah6xI1VEoJqUmCBgO7O8BqGR5at4d6Hn+HPK16mu1CiNptEazUs9j9HAPZSpJ1dBRrrs5wwdTypZIyOXJ71m7azrbUd19U9W6cOdoSveglOV3ex5wTetKnjmDppDGMaakjGXfzA0N6Z59WtO3hpYwuvbNlBZ65Qef04SilMYEbUIOuIALCnReYHFEvlcBl5ZYdf9RjmoQp11Xs+yp5PqeThV8Kwray+V5X+csx1iMccHK0wlmFXXjkQEWJHwumZoHItQiadqIzLh/dwHOpQF4Jsw7s90rrnuog+LUC7a/GQH4xM8KqPw6ncijIy/rWVy1+OxGHxI/laQ3lcSWFsZ6VFED2pyI5clUwEjO1UVlgjonptO44sssMfH0QUVlijwPrRA4nsLwSir0RYhiiwEnnAyI4Qd2IRhQjLFKjnw+hro8MLkR0xAkPm1PNKBeYpa4w/LC4ei2zIqF9rjK8C85QKyuXnrQ22IFoiJRzZkVHAWqwNtgTl8vOqdfUdXSIsUVqDtUH0fCI7zAI4UFojwpLW1Xd0KQCr7NJKChiF4cgO/6imlZC5npF8cR8IgnJ35RBsFIYjO3zhVykVBOVuxH0gBHD+Iqd12Q3bMOa3ol2JwnBkhzP8inYFY37buuyGbcxf5CjGrLbh9QL2p5UDNip6UpEdpuCrMCZkDWDM6mrtb5GCxaZxzqVLlROfb33PIOjoiUV2CINvII6rjF9qbl1+69lV5kJvNz/0emLlpyJKojQwssMzf6BErPy0D3O7vmGRYv7Dakxu4hLRsTOt7wWRF4zsEHo/bYPyIy3ZTefSfJaBxabvwfSm1UJzs2+s/iLWmKggE9mhPSNrjLH6izQ3+zStlv6bEe64I6Dpdr19+Y2P2MC7STlxjY0mZSJ73crXV05c28C7afvyGx+h6XbNHXcEu+11pxeQi2ict2GMCswKKzIGG1iQSBlHdjD0GUSLWNtitJrduuyYFlgMYPa0G8bQtFpal92wzRp7eShIxEQPMrKDjL1GRIk19vLWZTdsq4TePjz1FxmrV1vmL3K6//y9damxJ4t2k+fYwPMQiQRJZAcSej3lJl3jlxa3rrjlv5i/yOEPP+zX5BgYqleaDfMXOfk/fe+h1NjpM1UsOSOCMLIDgi+WdI1fuKt1+S3/yPxFDs2L/T3pk70tOKN25mV1cVffJ9qdZ/2Sj4gTPeHI9iY6xIk7NvCWlbzgvI5nb2mvYDZgcXlfHk2VWr5fcEbPuFMre47o2CSMH3nCyPbo+cSJu9ZU4bu1LdQZzXvsbOxD3S42LFqkOp69ta1UDs6zxlum3KSLtV70tCMbKOezxltWKlfgWxS22/b2x/btyZqbLYsWqdLtVU/IFOXEZlnjG3oW3EY2okstYJWbcEzg314q+5f0wLd4sdmfGvV+2i6aG+dcfo3SahHWYk0Q5YUjOd9T2kEEE5jFrctvumZ3Vg4hgNXvXySw2DSecvl5IvJLpd2jjF804VG7qHc8Unq7iBXlJJQJvK3W2g+0Pn3TfRXw7IEMNR8EMM2W+fOd/J/+58XEuOm/EqgXpU8R7SiM8Qlvao46J8MVPDDiuI6IiDX+LwPjXbJ9+a0rmD/f4ZUbgoNpEx+cNTX19PTGzLnsXFH6atHOudZYrClbrJgKiFGOONSxsxjEKlExESXYwF9iTfC1luW3LNmdhSMHYPXPNzWp6os3zl14hRK1ENQCEYUJvOpJO4tYFfWUh5CwsGLCK5BFK+1irQHMA8aam1ufuvnGXuAZXscA6aHxTrv9RRrnXvE2gYWCvVCUm0XABkGVxUq+WJ3GFom85F9yl3tlKVXPeyJKRCNah79rvJxF7rZwc+tTN94/kON5vZNah86amjR33G4g3DNTf+plE3WgzhWRM8TYsy12iihHwu3wpvJZM9FBPP5yg3o9Ny+JIqxq+FaQ9VbJUmvto4E2S3Y+ccumnpUaTe89JOAdHgB7gwj0/ouOnbUwbbXMQsksgeONDU4DccUyDSU1lcs0Ik945ObjBWM7rbAWrKdEP27hRYxdKYFd+drKm7v39n4eKvv/abICIMPoxbYAAAAASUVORK5CYII=" alt="ImóvelCase" class="marca-ic">';
+const CHAVE = 'imovelcase_demo_v1';
+/* ---------- versão de demonstração: teste de 3 dias ---------- */
+const TESTE_DIAS = 3, TESTE_MS = TESTE_DIAS * 864e5, CHAVE_TESTE = 'imovelcase_demo_teste', COMERCIAL = '5585992037085';
+let DEMO = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_TESTE)) || {}; } catch (e) { return {}; } })();
+DEMO.nome = DEMO.nome || 'Seu Nome'; DEMO.creci = DEMO.creci || '0000';
+const ZAP_MONOLITOS = '5585999765111';
+const OBJETIVOS = ['Determinar o valor de mercado para venda', 'Determinar o valor de mercado para compra', 'Determinar o valor de locação', 'Partilha / inventário', 'Garantia / financiamento', 'Instruir processo judicial', 'Outro'];
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
+const hoje = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const somaDias = (n, base = new Date()) => { const d = new Date(base); d.setDate(d.getDate()+n); return hoje(d); };
+const parseD = s => { const [a,m,d] = String(s||'').split('-').map(Number); return new Date(a, (m||1)-1, d||1); };
+const dataBR = s => s ? s.split('-').reverse().join('/') : '';
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEMANA = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const dataExtenso = s => { const d = parseD(s); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+const num = v => { if (typeof v === 'number') return v; const t = String(v||'').trim(); if (!t) return 0; return Number(t.includes(',') ? t.replace(/\./g,'').replace(',','.') : t) || 0; };
+const brl = v => num(v).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const fone = v => { let d = String(v||'').replace(/\D/g,''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return d; };
+const zap = (tel, txt) => `https://wa.me/${fone(tel)}?text=${encodeURIComponent(txt)}`;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2800); }
+
+/* valor por extenso (reais) */
+const U = ['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+const DZ = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+const CT = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+function ate999(n) { if (!n) return ''; if (n === 100) return 'cem'; const c = Math.floor(n/100), r = n%100, p = []; if (c) p.push(CT[c]); if (r) p.push(r < 20 ? U[r] : DZ[Math.floor(r/10)] + (r%10 ? ' e ' + U[r%10] : '')); return p.join(' e '); }
+function inteiro(n) {
+  if (!n) return 'zero';
+  const NOMES = [['',''],['mil','mil'],['milhão','milhões'],['bilhão','bilhões']], g = [];
+  while (n > 0) { g.push(n % 1000); n = Math.floor(n/1000); }
+  const partes = [];
+  for (let i = g.length-1; i >= 0; i--) { const v = g[i]; if (!v) continue; partes.push({v, i, t: i === 1 && v === 1 ? 'mil' : ate999(v) + (i ? ' ' + (v === 1 ? NOMES[i][0] : NOMES[i][1]) : '')}); }
+  return partes.map((p, k) => k === 0 ? p.t : ((p.i === 0 && (p.v < 100 || p.v % 100 === 0)) ? ' e ' : ' ') + p.t).join('');
+}
+function extenso(v) {
+  const n = Math.round(num(v)*100), r = Math.floor(n/100), c = n%100;
+  const rs = r ? inteiro(r) + (r >= 1e6 && r % 1e6 === 0 ? ' de' : '') + (r === 1 ? ' real' : ' reais') : '';
+  const cs = c ? ate999(c) + (c === 1 ? ' centavo' : ' centavos') : '';
+  return rs && cs ? rs + ' e ' + cs : (rs || cs || 'zero real');
+}
+
+/* ---------- dados ---------- */
+function exemplo() {
+  const c = { maria: uid(), joao: uid(), ana: uid(), carlos: uid() };
+  const i = { casa: uid(), terreno: uid(), apto: uid() };
+  return {
+    cfg: { nome: DEMO.nome, creci: DEMO.creci, cnai: '', curriculo: '', cpf: '', fone: DEMO.fone || '', email: '', cidade: DEMO.cidade || 'Fortaleza – CE', logo: '', plano: 'pro' },
+    clientes: [
+      { id: c.maria, nome: 'Maria Souza (exemplo)', tipo: 'Comprador', etapa: 'Visita', fone: '85999990001', email: '', cpf: '', obs: 'Quer casa perto do centro, financiamento pela Caixa.', busca: { tipo: 'Casa', fin: 'Venda', bairro: 'Centro', min: 150000, max: 280000, quartos: 2 } },
+      { id: c.joao, nome: 'João Lima (exemplo)', tipo: 'Proprietário', etapa: 'Fechado', fone: '85999990002', email: '', cpf: '', obs: 'Dono da casa do Centro.', busca: {} },
+      { id: c.ana, nome: 'Ana Pereira (exemplo)', tipo: 'Locatário', etapa: 'Lead', fone: '85999990003', email: '', cpf: '', obs: '', busca: { tipo: 'Apartamento', fin: 'Aluguel', bairro: '', min: 0, max: 1500, quartos: 2 } },
+      { id: c.carlos, nome: 'Carlos Andrade (exemplo)', tipo: 'Proprietário', etapa: 'Lead', fone: '85999990004', email: '', cpf: '', obs: 'Quer vender terreno. Captação marcada.', busca: {} }
+    ],
+    imoveis: [
+      { id: i.casa, cod: 'IM-001', titulo: 'Casa 3 quartos com quintal', tipo: 'Casa', fin: 'Venda', preco: 260000, bairro: 'Centro', cidade: 'Fortaleza – CE', end: 'Rua de exemplo, 100', area: 200, construida: 120, quartos: 3, suites: 1, salas: 1, banheiros: 2, cozinhas: 1, vagas: 2, itens: ['Área de serviço', 'Quintal', 'Murado', 'Aceita financiamento'], matricula: '1.234', cartorio: 'Registro de Imóveis (exemplo)', prop: c.joao, status: 'Disponível', desc: 'Casa térrea, 3 quartos (1 suíte), sala ampla, cozinha, quintal com área de serviço e garagem para 2 carros.', fotos: [], ck: { mat: 'ok', dono: 'ok', avb: 'nd', area: 'bad', onus: 'ok', iptu: 'ok', cond: 'ok', posse: 'ok' } },
+      { id: i.terreno, cod: 'IM-002', titulo: 'Terreno plano 12 x 25', tipo: 'Terreno', fin: 'Venda', preco: 85000, bairro: 'Bairro Novo (exemplo)', cidade: 'Fortaleza – CE', end: '', area: 300, construida: 0, quartos: 0, vagas: 0, matricula: '', cartorio: '', prop: c.carlos, status: 'Disponível', desc: 'Terreno plano, murado, pronto para construir.', fotos: [], ck: { posse: 'bad' } },
+      { id: i.apto, cod: 'IM-003', titulo: 'Apartamento 2 quartos', tipo: 'Apartamento', fin: 'Aluguel', preco: 1200, bairro: 'Centro', cidade: 'Fortaleza – CE', end: '', area: 68, construida: 68, quartos: 2, salas: 1, banheiros: 1, cozinhas: 1, vagas: 1, itens: ['Varanda', 'Condomínio fechado'], matricula: '', cartorio: '', prop: '', status: 'Disponível', desc: 'Apartamento no 2º andar, nascente, com 1 vaga.', fotos: [], ck: {} }
+    ],
+    agenda: [
+      { id: uid(), tipo: 'Visita', data: hoje(), hora: '15:00', cliente: c.maria, imovel: i.casa, obs: 'Levar chave com o João.', feito: false },
+      { id: uid(), tipo: 'Captação', data: somaDias(1), hora: '10:00', cliente: c.carlos, imovel: i.terreno, obs: 'Pedir matrícula do terreno.', feito: false },
+      { id: uid(), tipo: 'Assinatura', data: somaDias(3), hora: '09:30', cliente: c.joao, imovel: i.casa, obs: 'Assinar autorização de venda.', feito: false }
+    ],
+    docs: [
+      ptamExemplo(i.casa, 'João Lima (exemplo)'),
+      { id: uid(), tipo: 'autorizacao', data: hoje(), cliente: c.joao, imovel: i.casa, valor: 260000, pct: 6, prazo: 90, exclusiva: 'sim', ass: {} }
+    ],
+    comissoes: [
+      { id: uid(), descr: 'Venda casa (exemplo)', imovel: i.casa, valor: 250000, pct: 6, parceiro: '', pctParc: 0, prevista: somaDias(30), status: 'A receber' },
+      { id: uid(), descr: 'Venda apartamento (exemplo)', imovel: '', valor: 180000, pct: 5, parceiro: 'Corretor parceiro', pctParc: 50, prevista: somaDias(-20), status: 'Recebida' }
+    ]
+  };
+}
+let D;
+try { D = JSON.parse(localStorage.getItem(CHAVE)) || exemplo(); } catch (e) { D = exemplo(); }
+D.docs = D.docs || []; Object.assign(D.cfg, { nome: DEMO.nome, creci: DEMO.creci, plano: 'pro', logo: '' });
+if (!D.docs.some(x => x.tipo === 'ptam') && !D._ptamEx) { const c = D.imoveis.find(x => x.cod === 'IM-001'); D.docs.push(ptamExemplo(c ? c.id : '', 'João Lima (exemplo)')); D._ptamEx = 1; }
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(D)); } catch (e) { toast('Memória cheia: apague fotos antigas ou faça uma cópia de segurança.'); } }
+const cli = id => D.clientes.find(x => x.id === id);
+const imv = id => D.imoveis.find(x => x.id === id);
+const logo = () => LOGO_DEMO || (LOGO_DEMO = gerarLogo());
+
+/* ---------- checklist e pílulas ---------- */
+const CK = [
+  ['mat', 'Matrícula atualizada (certidão de inteiro teor) em mãos', 'matricula', 'falta a certidão atualizada da matrícula'],
+  ['dono', 'Quem vende é o proprietário que consta na matrícula', 'escritura', 'quem vende não é o dono que consta na matrícula'],
+  ['avb', 'Construção averbada na matrícula', 'averbacao', 'construção não averbada na matrícula'],
+  ['area', 'Área da matrícula confere com a área real', 'area', 'área da matrícula diferente da área real'],
+  ['onus', 'Sem ônus (hipoteca, penhora, indisponibilidade)', 'onus', 'há ônus registrado na matrícula'],
+  ['iptu', 'IPTU em dia (certidão negativa municipal)', 'matricula', 'IPTU com débito'],
+  ['cond', 'Condomínio em dia (se houver)', 'onus', 'condomínio com débito'],
+  ['posse', 'Tem matrícula própria (não é só posse ou contrato de gaveta)', 'gaveta', 'sem matrícula própria (só posse ou contrato de gaveta)']
+];
+const PILULAS = [
+  { id: 'escritura', t: 'Escritura não é registro', p: ['A escritura pública é feita no Tabelionato de Notas e formaliza o negócio. Mas a propriedade só passa para o comprador com o registro da escritura na matrícula, no Cartório de Registro de Imóveis (Código Civil, art. 1.245).', 'Na prática: quem tem só a escritura, sem registro, ainda não é dono perante a lei. Por isso "o imóvel tem escritura" não basta: pergunte se ela está registrada na matrícula.'] },
+  { id: 'matricula', t: 'Matrícula: a certidão de nascimento do imóvel', p: ['Todo imóvel regular tem uma matrícula no Registro de Imóveis da sua região. Nela aparecem a descrição do imóvel, os donos ao longo do tempo, as construções averbadas e qualquer ônus.', 'Antes de captar ou vender, peça a certidão atualizada da matrícula (de preferência emitida há no máximo 30 dias, prazo que cartórios e bancos costumam exigir).'] },
+  { id: 'averbacao', t: 'A casa existe, mas a matrícula não sabe', p: ['Se a matrícula descreve só o terreno, a construção não foi averbada. Para averbar, normalmente são exigidos o habite-se da prefeitura e a regularidade da obra junto à Receita Federal.', 'Sem averbação, o banco costuma recusar o financiamento e o comprador paga por algo que, no papel, não existe.'] },
+  { id: 'area', t: 'Área da matrícula × área real', p: ['É comum a matrícula dizer 300 m² e o muro cercar 280 m², ou o contrário. Essa diferença pode travar financiamento, desmembramento e até a própria venda.', 'A correção é a retificação de área, feita com levantamento topográfico e memorial descritivo, direto no Registro de Imóveis.'] },
+  { id: 'onus', t: 'Ônus: o que pesa sobre o imóvel', p: ['Hipoteca, alienação fiduciária, penhora e indisponibilidade aparecem na matrícula. Um imóvel com ônus pode ser vendido em alguns casos, mas o comprador precisa saber e o negócio precisa prever a baixa.', 'Confira também débitos de IPTU e condomínio, que acompanham o imóvel.'] },
+  { id: 'gaveta', t: 'Contrato de gaveta e posse', p: ['Contrato particular ("de gaveta") e recibo de compra não transferem a propriedade. Quem tem só a posse não é dono no registro.', 'Há caminhos para regularizar, como a escritura com registro, a adjudicação compulsória extrajudicial ou a usucapião, conforme o caso. Cada situação pede uma análise.'] }
+];
+const pil = id => PILULAS.find(p => p.id === id);
+
+/* ---------- folha (modal) ---------- */
+function abrir(titulo, corpo, botoes = []) {
+  $('#fTit').textContent = titulo; $('#fCorpo').oninput = $('#fCorpo').onchange = null; $('#fCorpo').innerHTML = corpo;
+  const rod = $('#fRod'); rod.innerHTML = '';
+  botoes.forEach(b => { const el = document.createElement(b.href ? 'a' : 'button'); el.className = 'btn ' + (b.cls || ''); el.textContent = b.t; if (b.href) { el.href = b.href; el.target = '_blank'; el.rel = 'noopener'; } if (b.fn) el.onclick = b.fn; rod.appendChild(el); });
+  rod.style.display = botoes.length ? 'flex' : 'none';
+  $('#veu').classList.add('on'); $('#folha').classList.add('on'); $('#fCorpo').scrollTop = 0;
+}
+function fechar() { $('#veu').classList.remove('on'); $('#folha').classList.remove('on'); }
+$('#fX').onclick = fechar; $('#veu').onclick = fechar;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+
+const campo = (rot, nome, val = '', tipo = 'text', extra = '') => `<label class="f">${rot}<input name="${nome}" type="${tipo}" value="${esc(val)}" ${extra}></label>`;
+const area = (rot, nome, val = '') => `<label class="f">${rot}<textarea name="${nome}">${esc(val)}</textarea></label>`;
+const sel = (rot, nome, val, ops) => `<label class="f">${rot}<select name="${nome}"${ops.some(o => o[1] === '+ Cadastrar novo imóvel…') ? ' data-novo="imv"' : ''}>${ops.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(val ?? '') ? 'selected' : ''}>${esc(t)}</option>`; }).join('')}</select></label>`;
+const opsCli = (vazio = '— nenhum —', novo = false) => [['', vazio], ...D.clientes.map(c => [c.id, c.nome]), ...(novo ? [['__novo', '+ Cadastrar novo cliente…']] : [])];
+const opsImv = (vazio = '— nenhum —', novo = false) => [['', vazio], ...D.imoveis.map(i => [i.id, `${i.cod} · ${i.titulo}`]), ...(novo ? [['__novo', '+ Cadastrar novo imóvel…']] : [])];
+const ler = () => { const o = {}; document.querySelectorAll('#fCorpo [name]').forEach(el => o[el.name] = el.value.trim()); return o; };
+
+/* ---------- telas ---------- */
+let aba = 'agenda', filtro = 'Todos', sub = '';
+function titulo(t, s, botao = '') { return `<div class="titulo"><div><h1>${t}</h1>${s ? `<small>${s}</small>` : ''}</div>${botao}</div>`; }
+function render() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === aba));
+  $('#logoTopo').src = logo(); chipTeste();
+  const T = { agenda: telaAgenda, clientes: telaClientes, imoveis: telaImoveis, docs: telaDocs, mais: telaMais }[aba];
+  $('#app').innerHTML = T() + `<p class="rod"><b>ImóvelCase</b> · desenvolvido por Monólitos Digital<br>Versão de demonstração · teste grátis de 3 dias — os dados ficam guardados neste aparelho.</p>`;
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { aba = b.dataset.t; sub = ''; filtro = 'Todos'; render(); scrollTo(0, 0); });
+$('#app').addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; e.preventDefault(); const [acao, id] = el.dataset.a.split(':'); (ACOES[acao] || (() => {}))(id, el); });
+
+/* Agenda */
+function telaAgenda() {
+  const h = hoje();
+  const prox = D.agenda.filter(a => a.data >= somaDias(-1)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+  const hojeN = prox.filter(a => a.data === h && !a.feito).length;
+  let html = titulo('Agenda', `${SEMANA[new Date().getDay()]}, ${dataExtenso(h)} · ${hojeN} compromisso${hojeN === 1 ? '' : 's'} hoje`, `<button class="btn gold" data-a="agNovo">+ Novo</button>`);
+  if (!prox.length) return html + `<div class="vazio">Nenhum compromisso. Toque em <b>+ Novo</b> para marcar uma visita ou captação.</div>`;
+  let dia = '';
+  for (const a of prox) {
+    if (a.data !== dia) { dia = a.data; const d = parseD(dia); html += `<div class="dia">${dia === h ? 'Hoje' : dia === somaDias(1) ? 'Amanhã' : dia === somaDias(-1) ? 'Ontem' : SEMANA[d.getDay()]} · ${dataBR(dia)}</div>`; }
+    const c = cli(a.cliente), i = imv(a.imovel);
+    const msg = `Olá, ${c ? c.nome.split(' ')[0] : ''}! Aqui é ${D.cfg.nome}, corretor de imóveis. Confirmando nossa ${a.tipo.toLowerCase()} ${dataBR(a.data) === dataBR(h) ? 'hoje' : 'no dia ' + dataBR(a.data)} às ${a.hora}${i ? ` (${i.titulo}${i.bairro ? ', ' + i.bairro : ''})` : ''}. Posso confirmar?`;
+    html += `<div class="card ag ${a.feito ? 'feito' : ''}"><div class="hora">${esc(a.hora)}</div><div>
+      <div class="row"><span class="chip gold">${esc(a.tipo)}</span>${a.feito ? '<span class="chip ok">feito</span>' : ''}</div>
+      <h3 style="margin-top:6px">${esc(c ? c.nome : 'Sem cliente')}</h3>
+      <div class="meta">${i ? esc(`${i.cod} · ${i.titulo} · ${i.bairro}`) : ''}${a.obs ? `<br>${esc(a.obs)}` : ''}</div>
+      <div class="row" style="margin-top:10px">
+        ${c && c.fone ? `<a class="btn zap sm" href="${zap(c.fone, msg)}" target="_blank" rel="noopener">Confirmar no WhatsApp</a>` : ''}
+        ${a.tipo === 'Visita' ? `<button class="btn sm ghost" data-a="visitaDoc:${a.id}">Ficha de visita</button>` : ''}
+        <button class="btn sm ghost" data-a="agFeito:${a.id}">${a.feito ? 'Reabrir' : 'Concluir'}</button>
+        <button class="btn sm ghost" data-a="agEditar:${a.id}">Editar</button>
+      </div></div></div>`;
+  }
+  return html;
+}
+function formAgenda(a = {}) {
+  abrir(a.id ? 'Editar compromisso' : 'Novo compromisso', `
+    <div class="cols">${sel('Tipo', 'tipo', a.tipo || 'Visita', ['Visita', 'Captação', 'Assinatura', 'Reunião', 'Outro'])}${campo('Data', 'data', a.data || hoje(), 'date')}${campo('Hora', 'hora', a.hora || '09:00', 'time')}</div>
+    ${sel('Cliente', 'cliente', a.cliente, opsCli('— nenhum —', true))}${sel('Imóvel', 'imovel', a.imovel, opsImv('— nenhum —', true))}${area('Observações', 'obs', a.obs)}`,
+    [...(a.id ? [{ t: 'Excluir', cls: 'danger', fn: () => { D.agenda = D.agenda.filter(x => x.id !== a.id); salvar(); fechar(); render(); } }] : []),
+     { t: 'Salvar', fn: () => { const v = ler(); if (!v.data) return toast('Informe a data.'); if (a.id) Object.assign(a, v); else D.agenda.push({ id: uid(), feito: false, ...v }); salvar(); fechar(); render(); toast('Compromisso salvo.'); } }]);
+  ligarNovo({ salvarEstado: ler, abrir: (st, c, id) => formAgenda(Object.assign(a.id ? a : {}, st, { [c]: id })) });
+}
+
+/* Clientes */
+const ETAPAS = ['Lead', 'Visita', 'Proposta', 'Fechado', 'Perdido'];
+function combina(c, i) {
+  const b = c.busca || {}; if (!b.tipo && !b.fin && !b.max && !b.bairro) return false;
+  if (i.status !== 'Disponível') return false;
+  if (b.tipo && b.tipo !== i.tipo) return false; if (b.fin && b.fin !== i.fin) return false;
+  if (b.max && num(i.preco) > num(b.max)) return false; if (b.min && num(i.preco) < num(b.min)) return false;
+  if (b.quartos && num(i.quartos) < num(b.quartos)) return false;
+  if (b.bairro && !String(i.bairro).toLowerCase().includes(String(b.bairro).toLowerCase())) return false;
+  return true;
+}
+function telaClientes() {
+  const lista = D.clientes.filter(c => filtro === 'Todos' || c.etapa === filtro || c.tipo === filtro).sort((a, b) => a.nome.localeCompare(b.nome));
+  let html = titulo('Clientes', `${D.clientes.length} cadastrados`, `<button class="btn gold" data-a="cliNovo">+ Novo</button>`);
+  html += `<div class="filtros">${['Todos', ...ETAPAS, 'Proprietário'].map(f => `<button class="${f === filtro ? 'on' : ''}" data-a="filtro:${f}">${f}</button>`).join('')}</div>`;
+  if (!lista.length) return html + `<div class="vazio">Nenhum cliente neste filtro.</div>`;
+  for (const c of lista) {
+    const m = D.imoveis.filter(i => combina(c, i)).length;
+    html += `<div class="card click" data-a="cliVer:${c.id}"><div class="row" style="justify-content:space-between"><h3>${esc(c.nome)}</h3><span class="chip ${c.etapa === 'Fechado' ? 'ok' : c.etapa === 'Perdido' ? 'bad' : ''}">${esc(c.etapa)}</span></div>
+      <div class="meta">${esc(c.tipo)}${c.fone ? ' · ' + esc(c.fone) : ''}${m ? ` · <b style="color:var(--gold2)">${m} imóve${m === 1 ? 'l combina' : 'is combinam'}</b>` : ''}</div></div>`;
+  }
+  return html;
+}
+function verCliente(id) {
+  const c = cli(id); if (!c) return; const b = c.busca || {};
+  const m = D.imoveis.filter(i => combina(c, i));
+  const meus = D.imoveis.filter(i => i.prop === c.id);
+  abrir(c.nome, `
+    <div class="row" style="margin-bottom:10px"><span class="chip gold">${esc(c.tipo)}</span><span class="chip">${esc(c.etapa)}</span></div>
+    <p class="meta">${esc(c.fone)}${c.email ? ' · ' + esc(c.email) : ''}${c.cpf ? ' · CPF ' + esc(c.cpf) : ''}</p>
+    ${c.obs ? `<p>${esc(c.obs)}</p>` : ''}
+    ${b.tipo || b.fin || b.max ? `<fieldset><legend>O que procura</legend><p style="margin:0 0 8px">${esc([b.tipo, b.fin, b.bairro, b.quartos ? b.quartos + '+ quartos' : '', b.max ? 'até ' + brl(b.max) : ''].filter(Boolean).join(' · '))}</p></fieldset>` : ''}
+    ${m.length ? `<fieldset><legend>Imóveis que combinam</legend>${m.map(i => `<p style="margin:0 0 8px"><b>${esc(i.cod)}</b> ${esc(i.titulo)} · <span class="preco">${brl(i.preco)}</span></p>`).join('')}</fieldset>` : ''}
+    ${meus.length ? `<fieldset><legend>Imóveis deste proprietário</legend>${meus.map(i => `<p style="margin:0 0 8px"><b>${esc(i.cod)}</b> ${esc(i.titulo)}</p>`).join('')}</fieldset>` : ''}`,
+    [{ t: 'Editar', cls: 'ghost', fn: () => formCliente(c) },
+     ...(m.length && c.fone ? [{ t: 'Enviar imóveis', cls: 'zap', href: zap(c.fone, `Olá, ${c.nome.split(' ')[0]}! Separei estas opções para você:\n\n` + m.map(fichaTexto).join('\n\n') + `\n\n${D.cfg.nome} · Corretor de Imóveis · CRECI ${D.cfg.creci}`) }] : []),
+     ...(c.fone ? [{ t: 'WhatsApp', cls: 'zap', href: zap(c.fone, `Olá, ${c.nome.split(' ')[0]}! Aqui é ${D.cfg.nome}, corretor de imóveis.`) }] : [])]);
+}
+function formCliente(c = {}, depois) {
+  const b = c.busca || {};
+  abrir(c.id ? 'Editar cliente' : 'Novo cliente', `
+    ${campo('Nome completo', 'nome', c.nome)}
+    <div class="cols">${sel('Tipo', 'tipo', c.tipo || 'Comprador', ['Comprador', 'Locatário', 'Proprietário', 'Investidor'])}${sel('Etapa', 'etapa', c.etapa || 'Lead', ETAPAS)}</div>
+    <div class="cols">${campo('WhatsApp (com DDD)', 'fone', c.fone, 'tel', 'inputmode="tel"')}${campo('E-mail', 'email', c.email, 'email')}${campo('CPF', 'cpf', c.cpf, 'text', 'inputmode="numeric"')}</div>
+    ${area('Observações', 'obs', c.obs)}
+    <fieldset><legend>O que procura (para comprador ou locatário)</legend><div class="cols">
+      ${sel('Tipo de imóvel', 'b_tipo', b.tipo, ['', 'Casa', 'Apartamento', 'Terreno', 'Sala comercial', 'Sítio/Chácara'].map(x => [x, x || 'Qualquer']))}
+      ${sel('Finalidade', 'b_fin', b.fin, [['', 'Qualquer'], 'Venda', 'Aluguel'])}
+      ${campo('Bairro', 'b_bairro', b.bairro)}${campo('Quartos (mín.)', 'b_quartos', b.quartos || '', 'number', 'inputmode="numeric"')}
+      ${campo('Preço mín. (R$)', 'b_min', b.min || '', 'text', 'inputmode="decimal"')}${campo('Preço máx. (R$)', 'b_max', b.max || '', 'text', 'inputmode="decimal"')}</div></fieldset>`,
+    [...(c.id ? [{ t: 'Excluir', cls: 'danger', fn: () => { D.clientes = D.clientes.filter(x => x.id !== c.id); salvar(); fechar(); render(); } }] : []),
+     { t: 'Salvar', fn: () => { const v = ler(); if (!v.nome) return toast('Informe o nome.'); const busca = { tipo: v.b_tipo, fin: v.b_fin, bairro: v.b_bairro, quartos: num(v.b_quartos), min: num(v.b_min), max: num(v.b_max) }; ['b_tipo', 'b_fin', 'b_bairro', 'b_quartos', 'b_min', 'b_max'].forEach(k => delete v[k]); let nid = c.id; if (c.id) Object.assign(c, v, { busca }); else { nid = uid(); D.clientes.push({ id: nid, ...v, busca }); } salvar(); render(); toast('Cliente salvo.'); if (depois) depois(nid); else fechar(); } }]);
+}
+
+/* Imóveis */
+const casaSVG = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84"><rect width="84" height="84" fill="#F3EDE2"/><path d="M18 44 42 24l24 20" fill="none" stroke="#C8A06B" stroke-width="3"/><path d="M24 40v22h36V40" fill="none" stroke="#2F4542" stroke-width="3"/><rect x="37" y="48" width="10" height="14" fill="#2F4542"/></svg>');
+function problemas(i) { return CK.filter(([k]) => (i.ck || {})[k] === 'bad'); }
+function telaImoveis() {
+  const lista = D.imoveis.filter(i => filtro === 'Todos' || i.fin === filtro || i.status === filtro);
+  let html = titulo('Imóveis', `${D.imoveis.filter(i => i.status === 'Disponível').length} disponíveis`, `<button class="btn gold" data-a="imvNovo">+ Novo</button>`);
+  html += `<div class="filtros">${['Todos', 'Venda', 'Aluguel', 'Reservado', 'Vendido'].map(f => `<button class="${f === filtro ? 'on' : ''}" data-a="filtro:${f}">${f}</button>`).join('')}</div>`;
+  if (!lista.length) return html + `<div class="vazio">Nenhum imóvel neste filtro.</div>`;
+  for (const i of lista) {
+    const pb = problemas(i).length, q = D.clientes.filter(c => combina(c, i)).length;
+    html += `<div class="card click imv" data-a="imvVer:${i.id}"><img class="thumb" src="${i.fotos && i.fotos[0] ? i.fotos[0] : casaSVG}" alt="">
+      <div style="flex:1"><div class="meta">${esc(i.cod)} · ${esc(i.tipo)} · ${esc(i.fin)}</div><h3>${esc(i.titulo)}</h3>
+      <div class="row" style="margin-top:4px"><span class="preco">${brl(i.preco)}${i.fin === 'Aluguel' ? '/mês' : ''}</span><span class="meta">${esc(i.bairro)}</span></div>
+      <div class="row" style="margin-top:6px">${i.status !== 'Disponível' ? `<span class="chip warn">${esc(i.status)}</span>` : ''}${pb ? `<span class="chip bad">${pb} pendência${pb > 1 ? 's' : ''} na documentação</span>` : ''}${q ? `<span class="chip gold">${q} cliente${q > 1 ? 's' : ''} combina${q > 1 ? 'm' : ''}</span>` : ''}</div><div class="row" style="margin-top:8px"><button class="btn sm gold" data-a="publicar:${i.id}">Publicar nas redes</button></div></div></div>`;
+  }
+  return html;
+}
+function fichaTexto(i) {
+  return `🏠 *${i.titulo}* (${i.cod})\n${i.tipo} para ${i.fin.toLowerCase()} · ${i.bairro}${i.cidade ? ', ' + i.cidade : ''}\n${[i.area ? i.area + ' m²' : '', composicao(i)].filter(Boolean).join(' · ')}\n💰 ${brl(i.preco)}${i.fin === 'Aluguel' ? '/mês' : ''}${i.desc ? '\n' + i.desc : ''}`;
+}
+function verImovel(id) {
+  const i = imv(id); if (!i) return; const p = cli(i.prop), pb = problemas(i);
+  const quem = D.clientes.filter(c => combina(c, i));
+  abrir(`${i.cod} · ${i.titulo}`, `
+    ${i.fotos && i.fotos.length ? `<div class="fotos">${i.fotos.map(f => `<img src="${f}" alt="">`).join('')}</div>` : ''}
+    <div class="row" style="margin:8px 0"><span class="preco" style="font-size:22px">${brl(i.preco)}${i.fin === 'Aluguel' ? '/mês' : ''}</span><span class="chip gold">${esc(i.tipo)} · ${esc(i.fin)}</span><span class="chip">${esc(i.status)}</span></div>
+    <p class="meta">${esc([i.end, i.bairro, i.cidade].filter(Boolean).join(' · '))}</p>
+    <p>${esc([i.area ? i.area + ' m² de área' : '', i.construida ? i.construida + ' m² construídos' : ''].filter(Boolean).join(' · '))}</p>${composicao(i) ? `<p>${esc(composicao(i))}</p>` : ''}
+    ${i.desc ? `<p>${esc(i.desc)}</p>` : ''}
+    <p class="meta">Proprietário: ${esc(p ? p.nome : '—')}${i.matricula ? ` · Matrícula ${esc(i.matricula)}` : ''}${i.cartorio ? ` · ${esc(i.cartorio)}` : ''}</p>
+    ${pb.length ? `<div class="aviso bad"><b>Atenção na documentação:</b> ${pb.map(x => esc(x[3])).join('; ')}.<br>Pode precisar de regularização antes da venda. <a href="#" data-p="${pb[0][2]}">Entenda</a> · <a href="${zap(ZAP_MONOLITOS, `Olá! Sou o corretor ${D.cfg.nome} e tenho um imóvel (${i.tipo}, ${i.bairro}, ${i.cidade}) com pendência na documentação: ${pb.map(x => x[3]).join('; ')}. Podem avaliar?`)}" target="_blank" rel="noopener">Falar com especialista em regularização</a></div>` : ''}
+    <fieldset><legend>Checklist da documentação</legend>${CK.map(([k, t]) => `<div class="ck"><span>${t}</span><div class="tri" data-ck="${k}">${['ok', 'bad', 'nd'].map(s => `<button class="${(i.ck || {})[k] === s ? 's-' + s : ''}" data-s="${s}">${{ ok: 'Sim', bad: 'Não', nd: 'Não sei' }[s]}</button>`).join('')}</div></div>`).join('')}</fieldset>
+    ${quem.length ? `<fieldset><legend>Clientes que procuram algo assim</legend>${quem.map(c => `<p style="margin:0 0 8px">${esc(c.nome)} ${c.fone ? `· <a href="${zap(c.fone, `Olá, ${c.nome.split(' ')[0]}! Tenho um imóvel com o seu perfil:\n\n${fichaTexto(i)}\n\n${D.cfg.nome} · CRECI ${D.cfg.creci}`)}" target="_blank" rel="noopener">enviar</a>` : ''}</p>`).join('')}</fieldset>` : ''}`,
+    [{ t: 'Editar', cls: 'ghost', fn: () => formImovel(i) }, { t: 'Imprimir ficha', cls: 'ghost', fn: () => imprimir(fichaDoc(i)) }, { t: 'Publicar nas redes', cls: 'gold', fn: () => publicarRedes(i.id) }, { t: 'Enviar no WhatsApp', cls: 'zap', href: 'https://wa.me/?text=' + encodeURIComponent(fichaTexto(i) + `\n\n${D.cfg.nome} · Corretor de Imóveis · CRECI ${D.cfg.creci}`) }]);
+  $('#fCorpo').querySelectorAll('.tri').forEach(t => t.onclick = e => { const b = e.target.closest('button'); if (!b) return; i.ck = i.ck || {}; i.ck[t.dataset.ck] = b.dataset.s; salvar(); render(); verImovel(i.id); });
+  $('#fCorpo').querySelectorAll('[data-p]').forEach(a => a.onclick = e => { e.preventDefault(); verPilula(a.dataset.p); });
+}
+function proxCod() { const n = D.imoveis.map(i => parseInt(String(i.cod).replace(/\D/g, '')) || 0); return 'IM-' + String(Math.max(0, ...n) + 1).padStart(3, '0'); }
+function formImovel(i = {}, depois) {
+  let fotos = [...(i.fotos || [])];
+  abrir(i.id ? 'Editar imóvel' : 'Novo imóvel', `
+    <div class="cols">${campo('Código', 'cod', i.cod || proxCod())}${sel('Tipo', 'tipo', i.tipo || 'Casa', ['Casa', 'Apartamento', 'Terreno', 'Sala comercial', 'Galpão', 'Sítio/Chácara'])}${sel('Finalidade', 'fin', i.fin || 'Venda', ['Venda', 'Aluguel'])}${sel('Situação', 'status', i.status || 'Disponível', ['Disponível', 'Reservado', 'Vendido', 'Alugado'])}</div>
+    ${campo('Título do anúncio', 'titulo', i.titulo, 'text', 'placeholder="Ex.: Casa 3 quartos com quintal"')}
+    <div class="cols">${campo('Preço (R$)', 'preco', i.preco || '', 'text', 'inputmode="decimal"')}${campo('Área total (m²)', 'area', i.area || '', 'text', 'inputmode="decimal"')}${campo('Área construída (m²)', 'construida', i.construida || '', 'text', 'inputmode="decimal"')}</div>
+    <button class="btn sm ghost" id="imvMedir" style="margin:-2px 0 12px">Calcular área pelas medidas da trena</button>
+    ${camposComp(i)}
+    <div class="cols">${campo('Endereço', 'end', i.end)}${campo('Bairro', 'bairro', i.bairro)}${campo('Cidade', 'cidade', i.cidade || D.cfg.cidade)}</div>
+    ${area('Descrição', 'desc', i.desc)}
+    <fieldset><legend>Documentação</legend><div class="cols">${sel('Proprietário', 'prop', i.prop, opsCli())}${campo('Nº da matrícula', 'matricula', i.matricula)}${campo('Cartório', 'cartorio', i.cartorio)}</div></fieldset>
+    ${camposFoto('imvF', 'Fotos do imóvel')}`,
+    [...(i.id ? [{ t: 'Excluir', cls: 'danger', fn: () => { D.imoveis = D.imoveis.filter(x => x.id !== i.id); salvar(); fechar(); render(); } }] : []),
+     { t: 'Salvar', fn: () => { const v = ler(); if (!v.titulo) return toast('Dê um título ao imóvel.'); ['preco', 'area', 'construida', ...COMODOS.map(c => c[0])].forEach(k => v[k] = num(v[k])); v.itens = lerItens(); let nid = i.id; if (i.id) Object.assign(i, v, { fotos }); else { nid = uid(); D.imoveis.push({ id: nid, ...v, fotos, ck: {} }); } salvar(); render(); toast('Imóvel salvo.'); if (depois) depois(nid); else fechar(); } }]);
+  ligarFotos('imvF', fotos); ligarComp();
+  $('#imvMedir').onclick = () => { const st = { ...ler(), itens: lerItens(), fotos }; ['preco', 'area', 'construida', ...COMODOS.map(c => c[0])].forEach(k => st[k] = num(st[k]));
+    medirArea((r, modo) => { const alvo = Object.assign(i.id ? i : {}, st); if (modo === 'com') alvo.construida = Math.round(r.area * 100) / 100; else { alvo.area = Math.round(r.area * 100) / 100; alvo.medidas = r.txt; } formImovel(alvo, depois); toast(modo === 'com' ? 'Área construída preenchida.' : 'Área do terreno preenchida.'); }); };
+}
+const MAX_FOTOS = 8;
+const camposFoto = (id, txt) => `<fieldset><legend>${txt} (até ${MAX_FOTOS})</legend><div class="fotos mini" id="${id}Ed"></div>
+  <div class="row" style="margin:8px 0"><label class="btn sm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto<input type="file" accept="image/*" capture="environment" hidden id="${id}Cam"></label>
+  <label class="btn sm ghost">Galeria<input type="file" accept="image/*" multiple hidden id="${id}Gal"></label></div>
+  <p class="meta" style="margin:0 0 8px">As fotos são reduzidas automaticamente para caber no app. Toque numa foto para removê-la.</p></fieldset>`;
+function ligarFotos(id, lista) {
+  const ed = $('#' + id + 'Ed');
+  const pinta = () => { ed.innerHTML = lista.length ? lista.map((f, k) => `<img src="${f}" alt="Foto ${k + 1}" data-k="${k}">`).join('') : '<span class="meta">Nenhuma foto ainda.</span>'; };
+  ed.onclick = e => { const k = e.target.dataset.k; if (k === undefined) return; lista.splice(+k, 1); pinta(); };
+  const add = async e => { const arqs = [...e.target.files]; if (lista.length + arqs.length > MAX_FOTOS) toast(`Limite de ${MAX_FOTOS} fotos.`); for (const f of arqs.slice(0, MAX_FOTOS - lista.length)) lista.push(await reduzir(f)); e.target.value = ''; pinta(); };
+  $('#' + id + 'Cam').onchange = add; $('#' + id + 'Gal').onchange = add; pinta();
+}
+function reduzir(arq, max = 1100, q = .68) {
+  return new Promise(ok => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', q)); }; im.src = r.result; }; r.readAsDataURL(arq); });
+}
+
+/* Documentos */
+const TIPOS = {
+  autorizacao: { n: 'Autorização de venda', d: 'O proprietário autoriza você a anunciar e vender, com ou sem exclusividade.', partes: [['prop', 'Proprietário(a)'], ['corretor', 'Corretor(a)']] },
+  visita: { n: 'Ficha de visita', d: 'O cliente declara que conheceu o imóvel por você. Protege sua comissão.', partes: [['visitante', 'Visitante'], ['corretor', 'Corretor(a)']] },
+  proposta: { n: 'Proposta de compra', d: 'Valor, forma de pagamento e validade da oferta do comprador.', partes: [['proponente', 'Proponente'], ['corretor', 'Corretor(a)'], ['aceite', 'Aceite do proprietário(a)']] },
+  ptam: { n: 'Parecer de avaliação (PTAM)', d: '', partes: [['corretor', 'Corretor(a) avaliador(a)']] },
+  promessa: { n: 'Promessa de compra e venda', d: 'Preço, sinal, saldo, prazo da escritura, posse e multa. Puxa partes e imóvel do cadastro.', partes: d => [['vendedor', 'Promitente vendedor(a)'], ...(d.conjVend ? [['conjVend', 'Cônjuge do(a) vendedor(a)']] : []), ['comprador', 'Promitente comprador(a)'], ...(d.conjComp ? [['conjComp', 'Cônjuge do(a) comprador(a)']] : []), ['corretor', 'Corretor(a)'], ['t1', 'Testemunha 1'], ['t2', 'Testemunha 2']] },
+  locacao: { n: 'Contrato de locação', d: 'Locação residencial pela Lei do Inquilinato: prazo, aluguel, reajuste e garantia.', partes: d => [['locador', 'Locador(a)'], ['locatario', 'Locatário(a)'], ...(d.garantia === 'fiador' ? [['fiador', 'Fiador(a)']] : []), ['corretor', 'Corretor(a)'], ['t1', 'Testemunha 1'], ['t2', 'Testemunha 2']] },
+  recibo: { n: 'Recibo', d: 'Recibo de sinal, comissão ou outro valor, com valor por extenso.', partes: [['recebedor', 'Quem recebe']] }
+};
+function telaDocs() {
+  let html = titulo('Documentos', 'Com a sua marca e assinatura na tela');
+  html += `<div class="grid2">${Object.entries(TIPOS).filter(([k]) => k !== 'ptam').map(([k, t]) => `<div class="card click" data-a="docNovo:${k}"><h3>${t.n}</h3><p class="meta" style="margin:4px 0 0">${t.d}</p></div>`).join('')}</div>`;
+  html += `<div class="dia">Emitidos</div>`;
+  const lista = [...D.docs].sort((a, b) => b.data.localeCompare(a.data));
+  if (!lista.length) html += `<div class="vazio">Nenhum documento emitido ainda.</div>`;
+  for (const d of lista) {
+    const c = cli(d.cliente), i = imv(d.imovel), t = TIPOS[d.tipo], pt = partesDe(d), n = pt.filter(([k]) => d.ass && d.ass[k]).length;
+    html += `<div class="card click" data-a="docVer:${d.id}"><div class="row" style="justify-content:space-between"><h3>${t.n}</h3><span class="chip ${n === pt.length ? 'ok' : 'warn'}">${n}/${pt.length} assinaturas</span></div>
+      <div class="meta">${controle(d)} · ${dataBR(d.data)} · ${esc(c ? c.nome : d.pagador || d.solicitanteNome || '—')}${i ? ' · ' + esc(i.cod) : ''}</div></div>`;
+  }
+  return html + `<p class="meta" style="margin-top:12px">Modelos de referência. Revise os textos com seu advogado antes do uso com clientes reais.</p>`;
+}
+function formDoc(tipo, d = {}) {
+  if (tipo === 'ptam') return formPTAM(d);
+  const t = TIPOS[tipo]; let corpo = '';
+  if (tipo === 'autorizacao') { const i = imv(d.imovel); corpo = `${sel('Imóvel', 'imovel', d.imovel, opsImv('— escolha —', true))}${sel('Proprietário(a)', 'cliente', d.cliente || (i && i.prop), opsCli('— escolha —', true))}<div class="cols">${campo('Valor de venda (R$)', 'valor', d.valor || (i && i.preco) || '', 'text', 'inputmode="decimal"')}${campo('Comissão (%)', 'pct', d.pct || 6, 'text', 'inputmode="decimal"')}${campo('Prazo (dias)', 'prazo', d.prazo || 90, 'number')}${sel('Exclusividade', 'exclusiva', d.exclusiva || 'sim', [['sim', 'Com exclusividade'], ['nao', 'Sem exclusividade']])}</div>`; }
+  if (tipo === 'visita') corpo = `${sel('Visitante (cliente)', 'cliente', d.cliente, opsCli('— escolha —', true))}${sel('Imóvel visitado', 'imovel', d.imovel, opsImv('— escolha —', true))}${sel('Outro imóvel visitado (opcional)', 'imovel2', d.imovel2, opsImv())}`;
+  if (tipo === 'proposta') corpo = `${sel('Proponente (comprador)', 'cliente', d.cliente, opsCli('— escolha —', true))}${sel('Imóvel', 'imovel', d.imovel, opsImv('— escolha —', true))}<div class="cols">${campo('Valor ofertado (R$)', 'valor', d.valor || '', 'text', 'inputmode="decimal"')}${campo('Sinal (R$)', 'sinal', d.sinal || '', 'text', 'inputmode="decimal"')}${campo('Validade (dias)', 'validade', d.validade || 5, 'number')}</div>${area('Forma de pagamento', 'pagamento', d.pagamento || 'Sinal na assinatura do contrato e saldo por financiamento bancário.')}${area('Condições (opcional)', 'condicoes', d.condicoes)}`;
+  if (tipo === 'promessa') corpo = formPromessa(d, imv(d.imovel));
+  if (tipo === 'locacao') corpo = formLocacao(d, imv(d.imovel));
+  if (tipo === 'recibo') corpo = `${sel('Pagador (cliente cadastrado)', 'cliente', d.cliente, opsCli('— outro / digitar abaixo —', true))}${campo('Ou nome do pagador', 'pagador', d.pagador)}${campo('CPF/CNPJ do pagador', 'docPag', d.docPag)}<div class="cols">${campo('Valor (R$)', 'valor', d.valor || '', 'text', 'inputmode="decimal"')}${sel('Quem recebe', 'recebedor', d.recebedor || 'corretor', [['corretor', 'Eu (corretor)'], ['outro', 'Outra pessoa']])}${campo('Nome de quem recebe (se outra pessoa)', 'nomeRec', d.nomeRec)}</div>${campo('Referente a', 'referente', d.referente || 'comissão de corretagem', 'text')}${sel('Imóvel (opcional)', 'imovel', d.imovel, opsImv())}`;
+  corpo += campo('Data do documento', 'data', d.data || hoje(), 'date');
+  abrir(d.id ? 'Editar · ' + t.n : t.n, corpo, [{ t: 'Gerar documento', fn: () => { const v = ler(); if (tipo !== 'recibo' && !v.cliente) return toast('Escolha o cliente.'); if (d.id) Object.assign(d, v); else { d = { id: uid(), tipo, ass: {}, ...v }; D.docs.push(d); } salvar(); render(); verDoc(d.id); } }]);
+  ligarNovo({ salvarEstado: ler, abrir: (st, c, id) => formDoc(tipo, Object.assign(d.id ? d : {}, st, { [c]: id })) });
+  if (tipo === 'promessa' || tipo === 'locacao') { const si = $('#fCorpo [name=imovel]'); si.onchange = () => { const i = imv(si.value); if (!i) return; const dono = $('#fCorpo [name=' + (tipo === 'promessa' ? 'vendedor' : 'locador') + ']'), val = $('#fCorpo [name=valor]'); if (i.prop && !dono.value) dono.value = i.prop; if (!val.value) val.value = i.preco || ''; }; }
+}
+function cabecalho() { const c = D.cfg; return `<div class="cab"><img src="${logo()}" alt=""><div>${esc(c.nome)}<br>Corretor de Imóveis · CRECI ${esc(c.creci)}${c.fone ? '<br>' + esc(c.fone) : ''}${c.email ? '<br>' + esc(c.email) : ''}</div></div>`; }
+const descImv = i => i ? `(${i.tipo.toLowerCase()}) localizado em ${[i.end, i.bairro, i.cidade].filter(Boolean).join(', ')}${i.area ? `, com ${i.area} m² de área` : ''}${composicao(i, 'doc') ? `, composto(a) de ${composicao(i, 'doc')}` : ''}${i.matricula ? `, matrícula nº ${i.matricula}${i.cartorio ? ' do ' + i.cartorio : ''}` : ''}` : '____________________';
+const quem = c => c ? `<b>${esc(c.nome)}</b>${c.cpf ? `, CPF ${esc(c.cpf)}` : ', CPF ______________'}` : '____________________';
+function textoDoc(d) {
+  const c = cli(d.cliente), i = imv(d.imovel), cfg = D.cfg, corr = `${esc(cfg.nome)}, CRECI ${esc(cfg.creci)}`;
+  let h = '', nomes = {};
+  if (d.tipo === 'autorizacao') {
+    h = `<h2>AUTORIZAÇÃO DE VENDA</h2>
+    <p>Pelo presente instrumento, eu, ${quem(c)}, na qualidade de proprietário(a) do imóvel ${esc(descImv(i))}, <b>AUTORIZO</b> o(a) corretor(a) de imóveis ${corr}, a promover a venda do referido imóvel pelo valor de <b>${brl(d.valor)}</b> (${extenso(d.valor)}), podendo anunciá-lo, apresentá-lo a interessados e receber propostas.</p>
+    <p><b>Prazo:</b> ${esc(d.prazo)} dias a contar desta data.</p>
+    <p><b>Exclusividade:</b> ${d.exclusiva === 'sim' ? 'esta autorização é concedida <b>com exclusividade</b>. Nos termos do art. 726 do Código Civil, a remuneração será devida integralmente ainda que o negócio seja realizado sem a mediação do(a) corretor(a), salvo comprovada inércia ou ociosidade deste(a).' : 'esta autorização é concedida <b>sem exclusividade</b>.'}</p>
+    <p><b>Remuneração:</b> ${esc(d.pct)}% sobre o valor efetivo da venda, devida quando concluído o negócio (art. 725 do Código Civil), inclusive se realizado após o prazo acima com interessado apresentado pelo(a) corretor(a) durante a vigência desta autorização (art. 727 do Código Civil).</p>
+    <p>Declaro que as informações prestadas sobre o imóvel são verdadeiras e comprometo-me a fornecer a documentação necessária à venda.</p>`;
+    nomes = { prop: c ? c.nome : 'Proprietário(a)', corretor: cfg.nome };
+  }
+  if (d.tipo === 'visita') {
+    const lista = [i, imv(d.imovel2)].filter(Boolean);
+    h = `<h2>FICHA DE VISITA</h2>
+    <p>Eu, ${quem(c)}, declaro que nesta data visitei/conheci o(s) imóvel(is) abaixo, que me foi(ram) apresentado(s) pelo(a) corretor(a) de imóveis ${corr}.</p>
+    <table><tr><th>Código</th><th>Imóvel</th><th>Valor</th></tr>${lista.map(x => `<tr><td>${esc(x.cod)}</td><td>${esc(x.titulo)} — ${esc([x.end, x.bairro, x.cidade].filter(Boolean).join(', '))}</td><td>${brl(x.preco)}</td></tr>`).join('')}</table>
+    <p>Comprometo-me a não negociar o(s) imóvel(is) diretamente com o(a) proprietário(a) ou por meio de terceiros sem a participação do(a) corretor(a), ciente de que, concluído o negócio em decorrência desta apresentação, a remuneração da corretagem será devida (arts. 725 e 727 do Código Civil).</p>`;
+    nomes = { visitante: c ? c.nome : 'Visitante', corretor: cfg.nome };
+  }
+  if (d.tipo === 'proposta') {
+    const p = i ? cli(i.prop) : null;
+    h = `<h2>PROPOSTA DE COMPRA</h2>
+    <p>Eu, ${quem(c)}, apresento, por intermédio do(a) corretor(a) de imóveis ${corr}, proposta para aquisição do imóvel ${esc(descImv(i))}${p ? `, de propriedade de <b>${esc(p.nome)}</b>` : ''}, nas seguintes condições:</p>
+    <table><tr><th>Valor ofertado</th><td><b>${brl(d.valor)}</b> (${extenso(d.valor)})</td></tr>${num(d.sinal) ? `<tr><th>Sinal</th><td>${brl(d.sinal)} (${extenso(d.sinal)})</td></tr>` : ''}<tr><th>Forma de pagamento</th><td>${esc(d.pagamento)}</td></tr><tr><th>Validade</th><td>${esc(d.validade)} dias a contar desta data</td></tr>${d.condicoes ? `<tr><th>Condições</th><td>${esc(d.condicoes)}</td></tr>` : ''}</table>
+    <p>Esta proposta fica sujeita à aceitação do(a) proprietário(a) e à análise da documentação do imóvel e dos vendedores.</p>`;
+    nomes = { proponente: c ? c.nome : 'Proponente', corretor: cfg.nome, aceite: p ? p.nome : 'Proprietário(a)' };
+  }
+  if (d.tipo === 'recibo') {
+    const pag = c ? c.nome : d.pagador, docp = c && c.cpf ? c.cpf : d.docPag, rec = d.recebedor === 'outro' ? d.nomeRec : `${cfg.nome}, corretor(a) de imóveis, CRECI ${cfg.creci}`;
+    h = `<h2>RECIBO</h2><p style="text-align:right;font-size:18px"><b>${brl(d.valor)}</b></p>
+    <p>Recebi de <b>${esc(pag || '____________________')}</b>${docp ? `, CPF/CNPJ ${esc(docp)}` : ''}, a importância de <b>${brl(d.valor)}</b> (${extenso(d.valor)}), referente a ${esc(d.referente)}${i ? `, relativo ao imóvel ${esc(descImv(i))}` : ''}.</p>
+    <p>Para clareza, firmo o presente recibo.</p><p><b>Recebedor:</b> ${esc(rec)}</p>`;
+    nomes = { recebedor: d.recebedor === 'outro' ? (d.nomeRec || 'Recebedor') : cfg.nome };
+  }
+  if (d.tipo === 'promessa') { const v = cli(d.vendedor); h = textoPromessa(d); nomes = { vendedor: v ? v.nome : 'Promitente vendedor(a)', conjVend: d.conjVend, comprador: c ? c.nome : 'Promitente comprador(a)', conjComp: d.conjComp, corretor: `${cfg.nome} · CRECI ${cfg.creci}`, t1: nomeTest(d, 1), t2: nomeTest(d, 2) }; }
+  if (d.tipo === 'locacao') { const l = cli(d.locador); h = textoLocacao(d); nomes = { locador: l ? l.nome : 'Locador(a)', locatario: c ? c.nome : 'Locatário(a)', fiador: d.fiador || 'Fiador(a)', corretor: `${cfg.nome} · CRECI ${cfg.creci}`, t1: nomeTest(d, 1), t2: nomeTest(d, 2) }; }
+  if (d.tipo === 'ptam') { h = ptamCorpo(d); nomes = { corretor: `${cfg.nome} · CRECI ${cfg.creci}${cfg.cnai ? ' · CNAI ' + cfg.cnai : ''}` }; }
+  const t = TIPOS[d.tipo];
+  return `<div class="doc">${cabecalho()}${h}<p style="margin-top:16px">${esc(cfg.cidade)}, ${dataExtenso(d.data)}.</p>
+    <div class="ass">${partesDe(d).map(([k, r]) => `<div>${d.ass && d.ass[k] ? `<img src="${d.ass[k]}" alt="">` : '<div style="height:64px"></div>'}<div class="ln">${esc(nomes[k] || r)}<br>${r}</div></div>`).join('')}</div>
+    <p class="rp"><b>VERSÃO DE DEMONSTRAÇÃO — documento sem validade.</b> Emitido por ${esc(LICENCA.nome)} · CRECI ${esc(LICENCA.creci)} · Nº de controle ${controle(d)}<br>ImóvelCase · desenvolvido por Monólitos Digital · teste grátis de 3 dias</p></div>`;
+}
+function verDoc(id) {
+  const d = D.docs.find(x => x.id === id); if (!d) return; const t = TIPOS[d.tipo], c = cli(d.cliente);
+  abrir(t.n, `<div class="row" style="margin-bottom:10px">${partesDe(d).map(([k, r]) => `<button class="btn sm ${d.ass && d.ass[k] ? 'ghost' : 'gold'}" data-sig="${k}">${d.ass && d.ass[k] ? '✓ ' : ''}Assinar: ${r}</button>`).join('')}</div>${textoDoc(d)}`,
+    [{ t: 'Excluir', cls: 'danger', fn: () => { D.docs = D.docs.filter(x => x.id !== d.id); salvar(); fechar(); render(); } },
+     { t: 'Editar', cls: 'ghost', fn: () => formDoc(d.tipo, d) },
+     ...(c && c.fone ? [{ t: 'Avisar no WhatsApp', cls: 'zap', href: zap(c.fone, `Olá, ${c.nome.split(' ')[0]}! Segue a ${t.n.toLowerCase()} que preparamos. Vou te enviar o PDF por aqui.\n\n${D.cfg.nome} · CRECI ${D.cfg.creci}`) }] : []),
+     { t: 'Gerar PDF', fn: () => imprimir(textoDoc(d)) }]);
+  $('#fCorpo').querySelectorAll('[data-sig]').forEach(b => b.onclick = () => assinar(d, b.dataset.sig));
+}
+function assinar(d, k) {
+  const r = partesDe(d).find(p => p[0] === k)[1];
+  abrir('Assinatura: ' + r, `<p class="meta">Peça para a pessoa assinar com o dedo no quadro abaixo.</p><canvas class="sigpad" id="sig"></canvas>`,
+    [{ t: 'Limpar', cls: 'ghost', fn: () => ctx.clearRect(0, 0, cv.width, cv.height) }, { t: 'Voltar', cls: 'ghost', fn: () => verDoc(d.id) },
+     { t: 'Salvar assinatura', fn: () => { if (!riscou) return toast('O quadro está vazio.'); d.ass = d.ass || {}; d.ass[k] = cv.toDataURL('image/png'); salvar(); render(); verDoc(d.id); toast('Assinatura registrada.'); } }]);
+  const cv = $('#sig'), dpr = window.devicePixelRatio || 1; cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1b2a6b';
+  let des = false, riscou = false;
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { des = true; riscou = true; cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(...pt(e)); };
+  cv.onpointermove = e => { if (!des) return; ctx.lineTo(...pt(e)); ctx.stroke(); };
+  cv.onpointerup = cv.onpointercancel = () => des = false;
+}
+function fichaDoc(i) {
+  return `<div class="doc">${cabecalho()}<h2>${esc(i.titulo).toUpperCase()}</h2>${i.fotos && i.fotos.length ? `<div style="display:grid;grid-template-columns:repeat(${Math.min(3, i.fotos.length)},1fr);gap:6px;margin-bottom:12px">${i.fotos.slice(0, 6).map(f => `<img src="${f}" style="width:100%;height:150px;object-fit:cover;border-radius:4px">`).join('')}</div>` : ''}
+  <table><tr><th>Código</th><td>${esc(i.cod)}</td><th>Valor</th><td><b>${brl(i.preco)}${i.fin === 'Aluguel' ? '/mês' : ''}</b></td></tr><tr><th>Tipo</th><td>${esc(i.tipo)} · ${esc(i.fin)}</td><th>Localização</th><td>${esc([i.bairro, i.cidade].filter(Boolean).join(', '))}</td></tr><tr><th>Área</th><td>${i.area ? i.area + ' m²' : '—'}${i.construida ? ` (${i.construida} m² construídos)` : ''}</td><th>Quartos / vagas</th><td>${i.quartos || '—'} / ${i.vagas || '—'}</td></tr></table>${composicao(i) ? `<p><b>Composição:</b> ${esc(composicao(i))}</p>` : ''}
+  ${i.desc ? `<p>${esc(i.desc)}</p>` : ''}<p class="rp"><b>Versão de demonstração.</b> Informações sujeitas a confirmação · ${esc(LICENCA.nome)} · CRECI ${esc(LICENCA.creci)} · ImóvelCase, desenvolvido por Monólitos Digital</p></div>`;
+}
+function imprimir(html) {
+  $('#print').innerHTML = html;
+  if (window.self !== window.top) toast('Na prévia o PDF fica bloqueado. No app instalado, este botão abre "Salvar como PDF".');
+  setTimeout(() => { try { window.print(); } catch (e) {} }, 60);
+}
+
+/* Mais: financeiro, central, ajustes */
+function telaMais() {
+  if (sub === 'fin') return telaFin(); if (sub === 'central') return telaCentral(); if (sub === 'ajustes') return telaAjustes(); if (sub === 'ptam') return telaPTAM(); if (sub === 'ajuda') return telaAjuda(); if (sub === 'planos') return telaPlanos();
+  const it = (a, ic, t, d, lock) => `<div class="card click ${lock ? 'lock' : ''}" data-a="${a}"><div class="ic"><svg viewBox="0 0 24 24">${ic}</svg></div><div><h3>${t} ${lock ? `<span class="chip gold">${lock}</span>` : ''}</h3><p class="meta" style="margin:2px 0 0">${d}</p></div></div>`;
+  return titulo('Mais') + `<div class="grid2 mais">
+    ${it('sub:fin', '<path d="M4 19h16M6 16V9M11 16V5M16 16v-5"/>', 'Financeiro', 'Comissões a receber, recebidas e parcerias.')}
+    ${it('sub:central', '<path d="M5 4h10l4 4v12H5z"/><path d="m9 13 2 2 4-4"/>', 'Central de Documentação', 'Checklist e pílulas para entender matrícula, escritura e registro.')}
+    ${it(D.cfg.plano === 'pro' ? 'sub:ptam' : 'travado:ptam', '<path d="M4 20V10l8-6 8 6v10z"/><path d="M9 20v-5h6v5"/>', 'Avaliação (PTAM)', 'Parecer Técnico de Avaliação Mercadológica com sua marca.', D.cfg.plano === 'pro' ? '' : 'Plano Pro')}
+    ${it('travado:cpf', '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', 'Consulta CPF/CNPJ', 'Telefone e endereço atualizados de proprietários e clientes.', 'Plano Premium')}
+    ${it('medir', '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>', 'Medir área', 'Calcule a área com as medidas da trena: retângulo, terreno irregular (3 a 10 lados) ou cômodos.')}
+    ${it('sub:planos', '<path d="M4 6h16M4 12h16M4 18h10"/><path d="m17 16 2 2 3-4"/>', 'Planos e funcionalidades', 'Compare Essencial, Pro e Premium e veja o que cada versão inclui.', 'Teste grátis')}
+    ${it('sub:ajuda', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>', 'Como usar', 'Passo a passo de cada parte do app.')}
+    ${it('sub:ajustes', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', 'Ajustes', 'Seus dados, logo e cópia de segurança.')}
+  </div>`;
+}
+const voltar = `<button class="btn ghost sm" data-a="sub:">← Mais</button>`;
+function telaFin() {
+  const liq = c => num(c.valor) * num(c.pct) / 100 * (1 - num(c.pctParc) / 100);
+  const aRec = D.comissoes.filter(c => c.status === 'A receber'), rec = D.comissoes.filter(c => c.status === 'Recebida');
+  const ano = String(new Date().getFullYear());
+  let html = titulo('Financeiro', 'Valores líquidos, já descontada a parte do parceiro', voltar);
+  html += `<div class="kpis"><div class="kpi"><span>A receber</span><b>${brl(aRec.reduce((s, c) => s + liq(c), 0))}</b><span>${aRec.length} negócio${aRec.length === 1 ? '' : 's'}</span></div>
+    <div class="kpi claro"><span>Recebido em ${ano}</span><b>${brl(rec.filter(c => String(c.prevista).startsWith(ano)).reduce((s, c) => s + liq(c), 0))}</b><span>${rec.length} negócio${rec.length === 1 ? '' : 's'} no total</span></div></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn gold" data-a="comNova">+ Nova comissão</button></div>`;
+  if (!D.comissoes.length) html += `<div class="vazio">Nenhuma comissão lançada.</div>`;
+  for (const c of [...D.comissoes].sort((a, b) => String(a.prevista).localeCompare(String(b.prevista)))) {
+    html += `<div class="card click" data-a="comEditar:${c.id}"><div class="row" style="justify-content:space-between"><h3>${esc(c.descr)}</h3><span class="chip ${c.status === 'Recebida' ? 'ok' : 'warn'}">${esc(c.status)}</span></div>
+      <div class="row" style="justify-content:space-between;margin-top:4px"><span class="meta">Negócio ${brl(c.valor)} · ${esc(c.pct)}%${num(c.pctParc) ? ` · ${esc(c.pctParc)}% p/ ${esc(c.parceiro || 'parceiro')}` : ''} · ${dataBR(c.prevista)}</span><span class="preco">${brl(liq(c))}</span></div></div>`;
+  }
+  return html;
+}
+function formComissao(c = {}) {
+  abrir(c.id ? 'Editar comissão' : 'Nova comissão', `${campo('Descrição', 'descr', c.descr, 'text', 'placeholder="Ex.: Venda casa Centro"')}${sel('Imóvel (opcional)', 'imovel', c.imovel, opsImv())}
+    <div class="cols">${campo('Valor do negócio (R$)', 'valor', c.valor || '', 'text', 'inputmode="decimal"')}${campo('Comissão (%)', 'pct', c.pct || 6, 'text', 'inputmode="decimal"')}${campo('Parceiro (opcional)', 'parceiro', c.parceiro)}${campo('% do parceiro', 'pctParc', c.pctParc || '', 'text', 'inputmode="decimal"')}${campo('Data prevista / recebida', 'prevista', c.prevista || hoje(), 'date')}${sel('Situação', 'status', c.status || 'A receber', ['A receber', 'Recebida'])}</div>`,
+    [...(c.id ? [{ t: 'Excluir', cls: 'danger', fn: () => { D.comissoes = D.comissoes.filter(x => x.id !== c.id); salvar(); fechar(); render(); } },
+      { t: 'Gerar recibo', cls: 'ghost', fn: () => { const bruto = num(c.valor) * num(c.pct) / 100; formDoc('recibo', { valor: bruto * (1 - num(c.pctParc) / 100), imovel: c.imovel, referente: 'comissão de corretagem' }); } }] : []),
+     { t: 'Salvar', fn: () => { const v = ler(); if (!v.descr) return toast('Descreva o negócio.'); ['valor', 'pct', 'pctParc'].forEach(k => v[k] = num(v[k])); if (c.id) Object.assign(c, v); else D.comissoes.push({ id: uid(), ...v }); salvar(); fechar(); render(); toast('Comissão salva.'); } }]);
+}
+function telaCentral() {
+  const pend = D.imoveis.filter(i => problemas(i).length);
+  let html = titulo('Central de Documentação', 'O que todo corretor precisa saber antes de vender', voltar);
+  if (pend.length) html += `<div class="aviso bad"><b>${pend.length} imóve${pend.length === 1 ? 'l' : 'is'} com pendência na documentação:</b> ${pend.map(i => `<a href="#" data-a="imvVer:${i.id}">${esc(i.cod)}</a>`).join(', ')}.</div>`;
+  html += PILULAS.map(p => `<div class="card click pilula" data-a="pil:${p.id}"><h3>${p.t}</h3><p class="meta">${esc(p.p[0].slice(0, 120))}…</p></div>`).join('');
+  html += `<div class="card" style="background:var(--pet);color:#fff;border:0"><h3 style="color:var(--gold)">E-book: documentação imobiliária para corretores</h3><p style="margin:6px 0 0;color:#D5DEDB">Matrícula, escritura, registro, averbação e regularização explicados com casos reais. Em breve.</p></div>`;
+  return html;
+}
+function verPilula(id) {
+  const p = pil(id); if (!p) return;
+  const txt = `*${p.t}*\n\n${p.p.join('\n\n')}\n\n— ${D.cfg.nome}, Corretor de Imóveis · CRECI ${D.cfg.creci}`;
+  abrir(p.t, `<div class="pilula">${p.p.map(x => `<p>${esc(x)}</p>`).join('')}</div><div class="aviso" style="margin-top:14px">Quer se aprofundar? O <b>e-book de documentação imobiliária</b> para corretores sai em breve.</div>`,
+    [{ t: 'Precisa regularizar?', cls: 'ghost', href: zap(ZAP_MONOLITOS, `Olá! Sou o corretor ${D.cfg.nome} e quero falar sobre regularização de um imóvel (${p.t}).`) }, { t: 'Explicar ao cliente', cls: 'zap', href: 'https://wa.me/?text=' + encodeURIComponent(txt) }]);
+}
+function telaAjustes() {
+  const c = D.cfg;
+  return titulo('Ajustes', 'Dados que aparecem nos documentos', voltar) + `<div class="card" id="cfgForm">
+    <div class="trava"><b>${esc(c.nome)}</b> · CRECI ${esc(c.creci)}<br><span class="meta">Nome e CRECI ficam fixos durante o teste. No app contratado entram a sua logo e a sua marca.</span></div><div class="cols">${campo('CPF', 'cpf', c.cpf)}${campo('WhatsApp', 'fone', c.fone, 'tel')}${campo('E-mail', 'email', c.email, 'email')}</div>${campo('Cidade (para os documentos)', 'cidade', c.cidade)}${campo('Nº CNAI (opcional)', 'cnai', c.cnai)}<label class="f">Breve currículo (aparece no PTAM)<textarea name="curriculo" placeholder="Ex.: Corretor de imóveis desde..., atuação em..., cursos de avaliação...">${esc(c.curriculo)}</textarea></label>
+    <div class="row"><button class="btn" data-a="cfgSalvar">Salvar dados</button></div></div>
+    <div class="card"><h3>Seu teste grátis</h3><p class="meta">${textoRestante()}. Durante o teste, tudo do <b>Plano Pro</b> está liberado (inclusive a Avaliação PTAM); a consulta CPF/CNPJ é do Premium. Os documentos saem com a marca d'água "demonstração".</p><div class="row"><button class="btn ghost" data-a="sub:planos">Ver planos</button><a class="btn gold" href="${linkContratar()}" target="_blank" rel="noopener">Quero contratar</a></div></div>
+    <div class="card"><h3>Cópia de segurança</h3><p class="meta">Nesta demonstração, os dados ficam só neste aparelho. Baixe a cópia antes do fim do teste: ela pode ser restaurada no app contratado.</p>
+    <div class="row"><button class="btn ghost" data-a="backup">Baixar cópia</button><label class="btn ghost">Restaurar cópia<input type="file" accept=".json,application/json" hidden id="bkIn"></label></div></div>
+    <div class="card"><h3>Dados de exemplo</h3><p class="meta">Os clientes e imóveis marcados "(exemplo)" são fictícios, para você testar.</p><div class="row"><button class="btn ghost" data-a="exemplo">Recarregar exemplos</button><button class="btn danger" data-a="zerar">Apagar tudo e começar do zero</button></div></div>`;
+}
+function confirmar(msg, fn) { abrir('Confirmar', `<p>${msg}</p>`, [{ t: 'Cancelar', cls: 'ghost', fn: fechar }, { t: 'Confirmar', cls: 'danger', fn: () => { fn(); fechar(); render(); } }]); }
+
+/* ---------- PTAM: Parecer Técnico de Avaliação Mercadológica ---------- */
+const media = a => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+const desvio = a => { const m = media(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+const f2 = v => num(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function areaRef(p) { return num(p.areaRef === 'terreno' ? p.areaTerreno : p.areaConst) || num(p.areaTerreno) || num(p.areaConst); }
+function calcPT(p) {
+  const Ai = areaRef(p); if (!Ai) return null;
+  const fo = num(p.fOferta) || 0.9;
+  const rows = (p.amostras || []).filter(a => num(a.valor) > 0 && num(a.area) > 0).map((a, k) => {
+    const unit = num(a.valor) / num(a.area), r = num(a.area) / Ai;
+    const fa = Math.pow(r, Math.abs(r - 1) <= 0.3 ? 0.25 : 0.125);
+    const fof = (a.tipo === 'Transação' || a.tipo === 'Vendida') ? 1 : fo, fl = num(a.fLoc) || 1, fp = num(a.fPad) || 1;
+    return { ...a, n: k + 1, unit, fof, fa, fl, fp, hom: unit * fof * fa * fl * fp };
+  });
+  if (!rows.length) return null;
+  const m0 = media(rows.map(r => r.hom)), lo = m0 * 0.7, hi = m0 * 1.3;
+  rows.forEach(r => r.ok = r.hom >= lo && r.hom <= hi);
+  const ok = rows.filter(r => r.ok).length ? rows.filter(r => r.ok) : rows;
+  const hs = ok.map(r => r.hom), ms = media(hs), dp = desvio(hs);
+  const arr = v => { const passo = v >= 100000 ? 1000 : 100; return Math.round(v / passo) * passo; };
+  return { Ai, rows, m0, lo, hi, ms, dp, cv: ms ? dp / ms * 100 : 0, n: ok.length, valor: arr(ms * Ai), min: arr(Math.min(...hs) * Ai), max: arr(Math.max(...hs) * Ai) };
+}
+function resumoPT(c, d = {}) {
+  if (!c) return `<div class="vazio">Informe a área do imóvel e pelo menos uma amostra com valor e área.</div>`;
+  return `<div class="kpis"><div class="kpi"><span>Valor de mercado</span><b>${brl(c.valor)}</b><span>${brl(c.ms)}/m² × ${f2(c.Ai)} m²</span></div><div class="kpi claro"><span>Mínimo e máximo</span><b style="font-size:20px">${brl(faixaPT(d, c).min)} a ${brl(faixaPT(d, c).max)}</b><span>${c.n} de ${c.rows.length} amostras usadas · variação ${f2(c.cv)}%</span></div></div>
+  ${c.rows.length < 3 ? '<div class="aviso bad">Use pelo menos 3 amostras (o ideal são 5 ou mais).</div>' : c.rows.length < 5 ? '<div class="aviso">Com 5 amostras ou mais o parecer fica mais sólido.</div>' : ''}
+  ${c.rows.some(r => !r.ok) ? `<div class="aviso">Amostra${c.rows.filter(r => !r.ok).length > 1 ? 's' : ''} ${c.rows.filter(r => !r.ok).map(r => r.n).join(', ')} fora do intervalo de ±30% da média: descartada${c.rows.filter(r => !r.ok).length > 1 ? 's' : ''} no saneamento.</div>` : ''}`;
+}
+const vendida = a => a.tipo === 'Vendida' || a.tipo === 'Transação';
+function tabelaAmostras(c) {
+  return `<table><tr><th>Nº</th><th>Imóvel e localização</th><th>Situação</th><th>Valor</th><th>Área (m²)</th><th>R$/m²</th></tr>${c.rows.map(r => `<tr><td>${r.n}</td><td>${r.desc ? `<b>${esc(r.desc)}</b><br>` : ''}${esc(r.end)}${r.fonte ? `<br><small>Fonte: ${esc(r.fonte)}</small>` : ''}</td><td>${vendida(r) ? 'Vendida' : 'Oferta'}</td><td>${brl(r.valor)}</td><td>${f2(r.area)}</td><td>${brl(r.unit)}</td></tr>`).join('')}</table>`;
+}
+function tabelaHomog(c) {
+  return `<table><tr><th>Nº</th><th>R$/m²</th><th>F. oferta</th><th>F. área</th><th>F. local.</th><th>F. padrão</th><th>R$/m² homog.</th><th>Situação</th></tr>${c.rows.map(r => `<tr><td>${r.n}</td><td>${f2(r.unit)}</td><td>${f2(r.fof)}</td><td>${r.fa.toFixed(3).replace('.', ',')}</td><td>${f2(r.fl)}</td><td>${f2(r.fp)}</td><td><b>${f2(r.hom)}</b></td><td>${r.ok ? 'usada' : 'descartada'}</td></tr>`).join('')}</table>`;
+}
+const mesAno = s => { if (!s) return ''; const [a, m] = s.split('-'); return `${MESES[+m - 1]} de ${a}`; };
+function faixaPT(d, c) {
+  const pct = num(d.faixa);
+  if (!pct) return { min: c.min, max: c.max, txt: 'Faixa indicada pelas amostras de mercado após o tratamento dos dados.' };
+  const arr = v => { const passo = v >= 100000 ? 1000 : 100; return Math.round(v / passo) * passo; };
+  return { min: arr(c.valor * (1 - pct / 100)), max: arr(c.valor * (1 + pct / 100)), txt: `Faixa de ${pct}% para mais ou para menos sobre o valor de mercado, para negociação.` };
+}
+function ptamCorpo(d) {
+  const cfg = D.cfg, c = calcPT(d), s = cli(d.cliente), i = imv(d.imovel);
+  const solic = s ? `${s.nome}${s.cpf ? ', CPF ' + s.cpf : ''}` : (d.solicitanteNome || '—');
+  const obj = d.objetivo === 'Outro' ? d.objetivoTxt : d.objetivo;
+  const fotos = d.fotos && d.fotos.length ? d.fotos : (i && i.fotos ? i.fotos : []);
+  const loc = d.fotosLoc || [];
+  const grade = (lst, h) => `<div class="pt-fotos" style="grid-template-columns:repeat(${Math.min(lst.length === 4 ? 2 : 3, lst.length)},1fr)">${lst.map(f => `<img src="${f}" alt="" style="height:${h}px">`).join('')}</div>`;
+  let n = 0; const sec = (t, html) => `<h3 class="pt-sec"><span>${++n}.</span> ${t}</h3>${html}`;
+  const fx = c ? faixaPT(d, c) : null;
+  const capa = `<div class="pt-capa"><h2>PARECER TÉCNICO DE AVALIAÇÃO MERCADOLÓGICA</h2><p class="pt-sub">PTAM — Lei nº 6.530/1978 · Resolução COFECI nº 1.066/2007</p>
+    ${fotos[0] ? `<img class="pt-capa-foto" src="${fotos[0]}" alt="">` : ''}
+    <table class="pt-capa-tab"><tr><th>Imóvel</th><td>${esc(d.end || '—')}</td></tr><tr><th>Proprietário(a)</th><td>${esc(d.prop || '—')}</td></tr><tr><th>Solicitante</th><td>${esc(solic)}</td></tr><tr><th>Avaliador</th><td>${esc(cfg.nome)} · Corretor e Avaliador Imobiliário · CRECI ${esc(cfg.creci)}${cfg.cnai ? ` · CNAI ${esc(cfg.cnai)}` : ''}</td></tr><tr><th>Data de referência</th><td>${mesAno(d.data) || '—'}</td></tr></table></div>`;
+  return `${capa}
+  ${sec('Competência técnica e fundamentação legal', `<p>Este parecer é elaborado com base no art. 3º da Lei nº 6.530, de 12 de maio de 1978, que regulamenta a profissão de Corretor de Imóveis e lhe atribui a opinião quanto à comercialização imobiliária, e nas Resoluções do Conselho Federal de Corretores de Imóveis (COFECI) nº 957/2006 e nº 1.066/2007, que reconhecem a competência do Corretor de Imóveis para elaborar o Parecer Técnico de Avaliação Mercadológica e estabelecem a sua forma e o seu conteúdo mínimo.</p><p>Os procedimentos adotados seguem, no que couber, os critérios da norma ABNT NBR 14653-2 (Avaliação de bens — Imóveis urbanos), com o Método Comparativo Direto de Dados de Mercado.</p>`)}
+  ${sec('Solicitante e finalidade', `<p><b>Solicitante:</b> ${esc(solic)}.</p><p><b>Finalidade:</b> ${esc(obj || '—')}.</p>`)}
+  ${sec('Identificação do imóvel', `<table><tr><th>Proprietário(a)</th><td>${esc(d.prop || '—')}</td></tr><tr><th>Matrícula</th><td>${esc(d.matricula || '—')}${d.cartorio ? ' — ' + esc(d.cartorio) : ''}</td></tr><tr><th>Endereço</th><td>${esc(d.end || '—')}</td></tr></table>`)}
+  ${sec('Localização, vizinhança e infraestrutura', `<p>${esc(d.vizinhanca || '—')}</p>${loc.length ? grade(loc, 190) + '<p class="pt-leg">Imagens de localização</p>' : ''}`)}
+  ${sec('Caracterização do imóvel', `<table><tr><th>Área do terreno</th><td>${d.areaTerreno ? f2(d.areaTerreno) + ' m²' : '—'}</td><th>Área construída</th><td>${d.areaConst ? f2(d.areaConst) + ' m²' : '—'}</td></tr><tr><th>Padrão</th><td>${esc(d.padrao)}</td><th>Conservação</th><td>${esc(d.conservacao)}</td></tr><tr><th>Data da vistoria</th><td colspan="3">${dataBR(d.vistoria) || '—'}</td></tr></table>
+    <p><b>Medidas e confrontações:</b> ${esc(d.medidas || '—')}</p><p><b>Benfeitorias e acabamentos:</b> ${esc(d.benfeitorias || '—')}</p><p><b>Aproveitamento econômico:</b> ${esc(d.aproveitamento || '—')}</p>`)}
+  ${sec('Metodologia e pressupostos', `<p>Foi utilizado o Método Comparativo Direto de Dados de Mercado, que identifica o valor do imóvel pelo tratamento técnico de dados de imóveis semelhantes, ofertados ou vendidos na mesma região, observando a equivalência de situação (mesma região e padrão de vizinhança), de tempo (dados contemporâneos à avaliação) e de características (tipo, área, padrão e estado de conservação).</p><p>Os valores unitários (R$/m²) das amostras foram homogeneizados pelos fatores de oferta (margem de negociação${num(d.fOferta) ? ', ' + f2(d.fOferta) : ''}, aplicada apenas às ofertas), área, localização e padrão/conservação. Em seguida, foram descartadas as amostras fora do intervalo de ±30% em torno da média (saneamento), e o valor unitário adotado é a média das amostras restantes, aplicado à área ${d.areaRef === 'terreno' ? 'do terreno' : 'construída'} do imóvel avaliado.</p>`)}
+  ${c ? sec('Pesquisa de mercado', `<p>A pesquisa reuniu ${c.rows.length} imóve${c.rows.length > 1 ? 'is' : 'l'} com características semelhantes às do avaliando:</p>` + tabelaAmostras(c)) + `<div class="pt-bloco">${sec('Tratamento dos dados', tabelaHomog(c) + `<p>Média inicial: ${brl(c.m0)}/m² · intervalo de saneamento: ${brl(c.lo)} a ${brl(c.hi)}/m² · média saneada: <b>${brl(c.ms)}/m²</b> (${c.n} amostras; coeficiente de variação ${f2(c.cv)}%).</p>`)}</div>` : ''}
+  ${c ? '<div class="pt-bloco">' + sec('Resultado da avaliação', `<table class="pt-res"><tr><th>Valor de mercado</th><td><b>${brl(c.valor)}</b><br><small>${extenso(c.valor)}</small></td></tr><tr><th>Valor mínimo</th><td>${brl(fx.min)}</td></tr><tr><th>Valor máximo</th><td>${brl(fx.max)}</td></tr></table><p class="pt-leg">${fx.txt} Data de referência: ${dataExtenso(d.data)}.</p>`) + '</div>' : ''}
+  ${sec('Ressalvas', `<p>Parecer elaborado com base nas informações e documentos fornecidos pelo solicitante e na vistoria realizada. Não foram investigados títulos, ônus ou débitos além dos documentos apresentados. O valor reflete as condições de mercado na data de referência e está sujeito às variações da conjuntura econômica.${d.obs ? ' ' + esc(d.obs) : ''}</p>`)}
+  ${fotos.length ? sec('Relatório fotográfico', grade(fotos, 150)) : ''}
+  ${sec('Considerações finais', `<p>${d.consideracoes ? esc(d.consideracoes) : 'Considerando a pesquisa de mercado, o tratamento técnico dos dados e as características do imóvel verificadas na vistoria, entendo que o valor indicado neste parecer representa, com grau de precisão satisfatório, o valor de mercado do imóvel na data de referência.'}</p>`)}
+  ${sec('Avaliador', `<p><b>${esc(cfg.nome)}</b>, Corretor e Avaliador Imobiliário, CRECI ${esc(cfg.creci)}${cfg.cnai ? `, CNAI nº ${esc(cfg.cnai)}` : ''}.${cfg.curriculo ? ' ' + esc(cfg.curriculo) : ''}</p>`)}`;
+}
+function telaPTAM() {
+  const lista = D.docs.filter(d => d.tipo === 'ptam').sort((a, b) => b.data.localeCompare(a.data));
+  let html = titulo('Avaliação (PTAM)', 'Parecer Técnico de Avaliação Mercadológica', voltar);
+  html += `<div class="row" style="margin-bottom:12px"><button class="btn gold" data-a="ptNovo">+ Novo parecer</button></div>`;
+  if (!D.cfg.curriculo) html += `<div class="aviso">O parecer pede um breve currículo do avaliador. Preencha em <a href="#" data-a="sub:ajustes">Ajustes</a>.</div>`;
+  if (!lista.length) html += `<div class="vazio">Nenhum parecer ainda.</div>`;
+  for (const d of lista) { const c = calcPT(d), i = imv(d.imovel); html += `<div class="card click" data-a="docVer:${d.id}"><div class="row" style="justify-content:space-between"><h3>${esc(i ? i.titulo : d.end || 'Imóvel')}</h3><span class="preco">${c ? brl(c.valor) : '—'}</span></div><div class="meta">${dataBR(d.data)} · ${esc(d.objetivo === 'Outro' ? d.objetivoTxt : d.objetivo)} · ${(d.amostras || []).length} amostras</div></div>`; }
+  return html + `<p class="meta" style="margin-top:12px">O PTAM é o parecer de avaliação próprio do corretor (Resolução COFECI nº 1.066/2007). Não substitui o laudo de avaliação de engenheiro ou arquiteto (NBR 14653).</p>`;
+}
+function formPTAM(d = {}) {
+  const p = JSON.parse(JSON.stringify(d.id || d.amostras ? d : { data: hoje(), vistoria: hoje(), objetivo: OBJETIVOS[0], areaRef: 'construida', padrao: 'Normal', conservacao: 'Bom', fOferta: 0.9, faixa: '10', amostras: [{}, {}, {}] }));
+  const am = (a, k) => `<div class="card" style="padding:10px 12px"><div class="row" style="justify-content:space-between"><b>Amostra ${k + 1}</b><button class="btn sm danger" data-rm="${k}">Remover</button></div>
+    ${`<label class="f">Descrição curta<input data-i="${k}" data-f="desc" placeholder="Ex.: casa usada próxima ao colégio" value="${esc(a.desc || '')}"></label>`}<div class="cols">${['end:Endereço / localização', 'fonte:Fonte (nome e contato)'].map(x => { const [f, l] = x.split(':'); return `<label class="f">${l}<input data-i="${k}" data-f="${f}" value="${esc(a[f] || '')}"></label>`; }).join('')}
+    <label class="f">Situação<select data-i="${k}" data-f="tipo">${['Oferta', 'Vendida'].map(t => `<option ${(a.tipo === 'Transação' ? 'Vendida' : a.tipo) === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Valor (R$)<input data-i="${k}" data-f="valor" inputmode="decimal" value="${esc(a.valor || '')}"></label><label class="f">Área (m²)<input data-i="${k}" data-f="area" inputmode="decimal" value="${esc(a.area || '')}"></label>
+    <label class="f">Fator localização<input data-i="${k}" data-f="fLoc" inputmode="decimal" placeholder="1,00" value="${esc(a.fLoc || '')}"></label><label class="f">Fator padrão/conserv.<input data-i="${k}" data-f="fPad" inputmode="decimal" placeholder="1,00" value="${esc(a.fPad || '')}"></label></div></div>`;
+  const desenhar = () => {
+    abrir(d.id ? 'Editar parecer (PTAM)' : 'Novo parecer (PTAM)', `
+    <fieldset><legend>1. Solicitante e objetivo</legend>${sel('Solicitante (cliente cadastrado)', 'cliente', p.cliente, opsCli('— outro / digitar abaixo —', true))}${campo('Ou nome do solicitante', 'solicitanteNome', p.solicitanteNome)}${sel('Objetivo', 'objetivo', p.objetivo, OBJETIVOS)}${campo('Se "Outro", descreva', 'objetivoTxt', p.objetivoTxt)}</fieldset>
+    <fieldset><legend>2. Identificação do imóvel</legend><div class="row" style="margin-bottom:8px">${sel('Imóvel cadastrado (opcional)', 'imovel', p.imovel, opsImv('— nenhum —', true))}<button class="btn sm ghost" id="ptPuxar">Puxar dados do imóvel</button></div>
+      <div class="cols">${campo('Proprietário(a)', 'prop', p.prop)}${campo('Matrícula nº', 'matricula', p.matricula)}${campo('Cartório', 'cartorio', p.cartorio)}</div>${campo('Endereço completo ou localização', 'end', p.end)}</fieldset>
+    <fieldset><legend>3. Caracterização</legend><div class="cols">${campo('Área do terreno (m²)', 'areaTerreno', p.areaTerreno || '', 'text', 'inputmode="decimal"')}${campo('Área construída (m²)', 'areaConst', p.areaConst || '', 'text', 'inputmode="decimal"')}${sel('Calcular sobre a área', 'areaRef', p.areaRef, [['construida', 'Construída'], ['terreno', 'Do terreno']])}${sel('Padrão', 'padrao', p.padrao, ['Baixo', 'Normal', 'Alto'])}${sel('Conservação', 'conservacao', p.conservacao, ['Ruim', 'Regular', 'Bom', 'Ótimo'])}${campo('Data da vistoria', 'vistoria', p.vistoria, 'date')}</div>
+      <button class="btn sm ghost" id="ptMedir" style="margin-bottom:10px">Medir área com a trena</button>
+      ${area('Medidas, localização e confrontações', 'medidas', p.medidas)}${area('Acessórios e benfeitorias', 'benfeitorias', p.benfeitorias)}${area('Localização, vizinhança e infraestrutura', 'vizinhanca', p.vizinhanca)}${area('Aproveitamento econômico', 'aproveitamento', p.aproveitamento)}</fieldset>
+    <fieldset><legend>4. Pesquisa de mercado</legend><p class="meta" style="margin-top:0">Imóveis parecidos na mesma região. Fatores de localização e padrão: use acima de 1 quando o imóvel avaliado for <b>melhor</b> que a amostra, abaixo de 1 quando for pior. Deixe em branco para 1,00.</p>
+      ${campo('Fator de oferta (margem de negociação)', 'fOferta', p.fOferta, 'text', 'inputmode="decimal"')}
+      <div id="ptAm">${(p.amostras || []).map(am).join('')}</div><button class="btn ghost sm" id="ptAdd" style="margin-bottom:10px">+ Adicionar amostra</button></fieldset>
+    ${camposFoto('ptF', 'Fotos da vistoria')}<p class="meta" style="margin:-6px 0 12px">A primeira foto vai na capa (de preferência a fachada). Sem fotos aqui, o parecer usa as fotos do imóvel cadastrado.</p>
+    ${camposFoto('ptL', 'Imagens de localização (satélite / mapa)')}<p class="meta" style="margin:-6px 0 12px">Dica: tire um print do Google Maps ou Google Earth com o imóvel marcado.</p>
+    <fieldset><legend>5. Resultado</legend><div id="ptRes"></div>${sel('Valor mínimo e máximo', 'faixa', p.faixa ?? '10', [['', 'Pela faixa das amostras'], ['5', '5% para mais e para menos'], ['10', '10% para mais e para menos'], ['15', '15% para mais e para menos']])}${campo('Data de referência do valor', 'data', p.data, 'date')}${area('Ressalvas adicionais (opcional)', 'obs', p.obs)}${area('Considerações finais (opcional, substitui o texto padrão)', 'consideracoes', p.consideracoes)}</fieldset>`,
+    [{ t: 'Gerar parecer', fn: () => { sync(); if (!calcPT(p)) return toast('Informe a área e ao menos uma amostra.'); if (!p.cliente && !p.solicitanteNome) return toast('Informe o solicitante.'); if (d.id) Object.assign(d, p); else { d = { ...p, id: uid(), tipo: 'ptam', ass: {} }; D.docs.push(d); } salvar(); render(); verDoc(d.id); } }]);
+    const corpo = $('#fCorpo');
+    corpo.oninput = corpo.onchange = () => { if (!$('#ptRes')) return; sync(); $('#ptRes').innerHTML = resumoPT(calcPT(p), p); };
+    $('#ptAdd').onclick = () => { sync(); p.amostras.push({}); const y = corpo.scrollTop; desenhar(); $('#fCorpo').scrollTop = y; };
+    corpo.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sync(); p.amostras.splice(+b.dataset.rm, 1); const y = corpo.scrollTop; desenhar(); $('#fCorpo').scrollTop = y; });
+    $('#ptPuxar').onclick = () => { sync(); const i = imv(p.imovel); if (!i) return toast('Escolha um imóvel cadastrado.'); const o = cli(i.prop); Object.assign(p, { prop: o ? o.nome : p.prop, matricula: i.matricula, cartorio: i.cartorio, end: [i.end, i.bairro, i.cidade].filter(Boolean).join(', '), areaTerreno: i.area || '', areaConst: i.construida || '', areaRef: num(i.construida) ? 'construida' : 'terreno', benfeitorias: p.benfeitorias || [composicao(i), i.desc].filter(Boolean).join('. '), medidas: p.medidas || (i.medidas ? i.medidas + ' (medição expedita com trena)' : '') }); const y = corpo.scrollTop; desenhar(); $('#fCorpo').scrollTop = y; toast('Dados do imóvel preenchidos.'); };
+    $('#ptMedir').onclick = () => { sync(); medirArea((r, modo) => { const v = Math.round(r.area * 100) / 100; if (modo === 'com') { p.areaConst = v; p.areaRef = 'construida'; } else { p.areaTerreno = v; if (!p.areaConst) p.areaRef = 'terreno'; if (r.txt && !p.medidas) p.medidas = r.txt + ' (medição expedita com trena)'; } const real = d.id ? D.docs.find(x => x.id === d.id) : null; if (real) { Object.assign(real, p); formPTAM(real); } else formPTAM(p); toast(modo === 'com' ? 'Área construída preenchida.' : 'Área do terreno preenchida.'); }, 'Usar no parecer'); };
+    p.fotos = p.fotos || []; ligarFotos('ptF', p.fotos); p.fotosLoc = p.fotosLoc || []; ligarFotos('ptL', p.fotosLoc);
+    ligarNovo({ salvarEstado: () => { sync(); return p; }, abrir: (st, c, id) => { st[c] = id; const real = d.id ? D.docs.find(x => x.id === d.id) : null; if (real) { Object.assign(real, st); formPTAM(real); } else formPTAM(st); } });
+    $('#ptRes').innerHTML = resumoPT(calcPT(p), p);
+  };
+  const sync = () => { const c = $('#fCorpo'); c.querySelectorAll('[name]').forEach(el => p[el.name] = el.value.trim()); c.querySelectorAll('[data-i]').forEach(el => { p.amostras[+el.dataset.i][el.dataset.f] = el.value.trim(); }); };
+  desenhar();
+}
+function ptamExemplo(imovelId, propNome) {
+  return { id: uid(), tipo: 'ptam', ass: {}, data: hoje(), vistoria: hoje(), solicitanteNome: propNome, cliente: '', imovel: imovelId, objetivo: OBJETIVOS[0], prop: propNome, matricula: '1.234', cartorio: 'Registro de Imóveis (exemplo)', end: 'Rua de exemplo, 100, Centro, Fortaleza – CE', areaTerreno: 200, areaConst: 120, areaRef: 'construida', padrao: 'Normal', conservacao: 'Bom', medidas: '10,00 m de frente por 20,00 m de fundos (exemplo).', benfeitorias: 'Casa térrea, 3 quartos (1 suíte), sala, cozinha, área de serviço, garagem para 2 carros.', vizinhanca: 'Área residencial central, ruas pavimentadas, água, energia e coleta de lixo; comércio e escolas próximos.', aproveitamento: 'Residencial unifamiliar.', fOferta: 0.9,
+    amostras: [{ end: 'Casa no Centro (exemplo)', fonte: 'Anúncio em portal', tipo: 'Oferta', valor: 230000, area: 110 }, { end: 'Casa no Centro (exemplo)', fonte: 'Corretor parceiro', tipo: 'Oferta', valor: 280000, area: 135 }, { end: 'Casa próxima à praça (exemplo)', fonte: 'Venda registrada', tipo: 'Transação', valor: 235000, area: 120 }, { end: 'Casa no Centro (exemplo)', fonte: 'Anúncio em portal', tipo: 'Oferta', valor: 310000, area: 140, fPad: 0.95 }, { end: 'Casa em condomínio (exemplo)', fonte: 'Anúncio em portal', tipo: 'Oferta', valor: 400000, area: 125 }] };
+}
+
+/* ---------- contratos: promessa de compra e venda e locação ---------- */
+const partesDe = d => { const t = TIPOS[d.tipo]; return typeof t.partes === 'function' ? t.partes(d) : t.partes; };
+const TESTEMUNHAS = d => `<fieldset><legend>Testemunhas (opcional)</legend><div class="cols">${campo('Testemunha 1 — nome', 't1', d.t1)}${campo('Testemunha 1 — CPF', 't1cpf', d.t1cpf)}${campo('Testemunha 2 — nome', 't2', d.t2)}${campo('Testemunha 2 — CPF', 't2cpf', d.t2cpf)}</div></fieldset>`;
+const nomeTest = (d, n) => d['t' + n] ? `${d['t' + n]}${d['t' + n + 'cpf'] ? ' · CPF ' + d['t' + n + 'cpf'] : ''}` : `Testemunha ${n}`;
+function formPromessa(d, i) {
+  return `${sel('Imóvel', 'imovel', d.imovel, opsImv('— escolha —', true))}
+  <div class="cols">${sel('Promitente vendedor(a)', 'vendedor', d.vendedor || (i && i.prop), opsCli('— escolha —', true))}${campo('Cônjuge do(a) vendedor(a), se casado(a)', 'conjVend', d.conjVend)}${sel('Promitente comprador(a)', 'cliente', d.cliente, opsCli('— escolha —', true))}${campo('Cônjuge do(a) comprador(a), se casado(a)', 'conjComp', d.conjComp)}</div>
+  <div class="cols">${campo('Preço total (R$)', 'valor', d.valor || (i && i.fin === 'Venda' ? i.preco : '') || '', 'text', 'inputmode="decimal"')}${campo('Sinal na assinatura (R$)', 'sinal', d.sinal || '', 'text', 'inputmode="decimal"')}${campo('Prazo para a escritura (dias)', 'prazoEsc', d.prazoEsc || 60, 'number')}${campo('Multa por desistência (% do preço)', 'multa', d.multa || 10, 'text', 'inputmode="decimal"')}</div>
+  ${area('Pagamento do saldo', 'pagamento', d.pagamento || 'Saldo por financiamento bancário em nome do(a) comprador(a), a ser pago diretamente ao(à) vendedor(a) pela instituição financeira.')}
+  <div class="cols">${sel('Entrega da posse', 'posse', d.posse || 'escritura', [['escritura', 'Na assinatura da escritura'], ['assinatura', 'Na assinatura deste contrato'], ['quitacao', 'Na quitação do preço']])}${campo('Comissão de corretagem (%)', 'pct', d.pct ?? 6, 'text', 'inputmode="decimal"')}${sel('Comissão paga por', 'pagaCom', d.pagaCom || 'vendedor', [['vendedor', 'Vendedor(a)'], ['comprador', 'Comprador(a)']])}</div>
+  ${area('Ônus ou observações sobre o imóvel (opcional)', 'onus', d.onus)}${TESTEMUNHAS(d)}`;
+}
+function formLocacao(d, i) {
+  return `${sel('Imóvel', 'imovel', d.imovel, opsImv('— escolha —', true))}
+  <div class="cols">${sel('Locador(a)', 'locador', d.locador || (i && i.prop), opsCli('— escolha —', true))}${sel('Locatário(a)', 'cliente', d.cliente, opsCli('— escolha —', true))}</div>
+  <div class="cols">${campo('Aluguel mensal (R$)', 'valor', d.valor || (i && i.fin === 'Aluguel' ? i.preco : '') || '', 'text', 'inputmode="decimal"')}${campo('Dia do vencimento', 'venc', d.venc || 10, 'number')}${campo('Prazo (meses)', 'meses', d.meses || 30, 'number')}${campo('Início', 'inicio', d.inicio || hoje(), 'date')}${sel('Reajuste anual pelo', 'indice', d.indice || 'IPCA', ['IPCA', 'IGP-M', 'INPC'])}</div>
+  ${campo('Forma de pagamento', 'formaPag', d.formaPag || 'PIX ou depósito na conta indicada pelo(a) locador(a)')}
+  <fieldset><legend>Garantia (só uma, por lei)</legend><div class="cols">${sel('Tipo de garantia', 'garantia', d.garantia || 'caucao', [['caucao', 'Caução em dinheiro'], ['fiador', 'Fiador'], ['seguro', 'Seguro-fiança'], ['nenhuma', 'Sem garantia']])}${campo('Caução: nº de aluguéis (máx. 3)', 'caucaoMeses', d.caucaoMeses || 3, 'number', 'min="1" max="3"')}${campo('Fiador: nome', 'fiador', d.fiador)}${campo('Fiador: CPF', 'fiadorCpf', d.fiadorCpf)}</div></fieldset>
+  ${TESTEMUNHAS(d)}`;
+}
+function addMeses(s, n) { const d = parseD(s); d.setMonth(d.getMonth() + num(n)); d.setDate(d.getDate() - 1); return hoje(d); }
+function textoPromessa(d) {
+  const cfg = D.cfg, i = imv(d.imovel), v = cli(d.vendedor), c = cli(d.cliente);
+  const saldo = num(d.valor) - num(d.sinal);
+  const posse = { escritura: 'na data da assinatura da escritura pública', assinatura: 'na data da assinatura deste contrato', quitacao: 'na data da quitação integral do preço' }[d.posse];
+  const cl = (n, t) => `<p><b>CLÁUSULA ${n}ª — ${t}</b></p>`;
+  return `<h2>CONTRATO PARTICULAR DE PROMESSA DE COMPRA E VENDA DE IMÓVEL</h2>
+  <p><b>PROMITENTE VENDEDOR(A):</b> ${quem(v)}${d.conjVend ? `, e seu cônjuge <b>${esc(d.conjVend)}</b>` : ''}.</p>
+  <p><b>PROMITENTE COMPRADOR(A):</b> ${quem(c)}${d.conjComp ? `, e seu cônjuge <b>${esc(d.conjComp)}</b>` : ''}.</p>
+  <p><b>INTERVENIENTE CORRETOR(A):</b> ${esc(cfg.nome)}, corretor(a) de imóveis, CRECI ${esc(cfg.creci)}.</p>
+  <p>As partes acima ajustam a presente promessa de compra e venda, nas cláusulas a seguir.</p>
+  ${cl(1, 'DO OBJETO')}<p>O(A) PROMITENTE VENDEDOR(A) declara ser legítimo(a) proprietário(a) do imóvel ${esc(descImv(i))}, e promete vendê-lo ao(à) PROMITENTE COMPRADOR(A), livre e desembaraçado de quaisquer ônus${d.onus ? `, ressalvado o seguinte: ${esc(d.onus)}` : ''}.</p>
+  ${cl(2, 'DO PREÇO E DA FORMA DE PAGAMENTO')}<p>O preço total é de <b>${brl(d.valor)}</b> (${extenso(d.valor)}), pago da seguinte forma: ${num(d.sinal) ? `a) <b>${brl(d.sinal)}</b> (${extenso(d.sinal)}) como sinal e princípio de pagamento, na assinatura deste contrato, servindo este instrumento como recibo; b) o saldo de <b>${brl(saldo)}</b> (${extenso(saldo)}): ` : ''}${esc(d.pagamento)}</p>
+  ${cl(3, 'DA ESCRITURA E DO REGISTRO')}<p>A escritura pública definitiva será lavrada em até ${esc(d.prazoEsc)} dias após a quitação do preço, em Tabelionato de Notas escolhido pelo(a) PROMITENTE COMPRADOR(A), obrigando-se o(a) PROMITENTE VENDEDOR(A) a apresentar as certidões necessárias. As despesas com ITBI, escritura e registro correm por conta do(a) PROMITENTE COMPRADOR(A) (art. 490 do Código Civil).</p>
+  ${cl(4, 'DA POSSE E DOS ENCARGOS')}<p>A posse do imóvel será transmitida ${posse}. Até essa data, IPTU, condomínio, água, energia e demais encargos são de responsabilidade do(a) PROMITENTE VENDEDOR(A); a partir dela, do(a) PROMITENTE COMPRADOR(A).</p>
+  ${cl(5, 'DA IRRETRATABILIDADE')}<p>Este contrato é celebrado em caráter irrevogável e irretratável, sem direito de arrependimento, obrigando as partes, seus herdeiros e sucessores (arts. 1.417 e 1.418 do Código Civil).</p>
+  ${cl(6, 'DO INADIMPLEMENTO')}<p>A parte que der causa à rescisão deste contrato pagará à outra multa de ${esc(d.multa)}% (${Number.isInteger(num(d.multa)) ? inteiro(num(d.multa)) : esc(d.multa)} por cento) sobre o preço total, sem prejuízo das perdas e danos comprovados.</p>
+  ${cl(7, 'DA CORRETAGEM')}<p>O negócio foi intermediado pelo(a) corretor(a) acima identificado(a), a quem é devida comissão de ${esc(d.pct)}% sobre o preço, paga pelo(a) ${d.pagaCom === 'comprador' ? 'PROMITENTE COMPRADOR(A)' : 'PROMITENTE VENDEDOR(A)'}, devida com a assinatura deste contrato (art. 725 do Código Civil).</p>
+  ${cl(8, 'DO FORO')}<p>Fica eleito o foro da comarca de ${esc((cfg.cidade || '').split(/[–-]/)[0].trim() || '__________')} para dirimir questões oriundas deste contrato.</p>
+  <p>E, por estarem de acordo, assinam o presente em vias de igual teor, na presença de duas testemunhas.</p>`;
+}
+function textoLocacao(d) {
+  const cfg = D.cfg, i = imv(d.imovel), l = cli(d.locador), c = cli(d.cliente);
+  const fim = addMeses(d.inicio, d.meses), cl = (n, t) => `<p><b>CLÁUSULA ${n}ª — ${t}</b></p>`;
+  const cauM = Math.min(3, Math.max(1, num(d.caucaoMeses) || 1)), cauV = cauM * num(d.valor);
+  const gar = { caucao: `caução em dinheiro equivalente a ${cauM} aluguel(éis), no valor de <b>${brl(cauV)}</b> (${extenso(cauV)}), entregue na assinatura deste contrato e devolvida ao final da locação, corrigida, descontados eventuais débitos (art. 38 da Lei nº 8.245/1991)`, fiador: `fiança prestada por <b>${esc(d.fiador || '____________________')}</b>${d.fiadorCpf ? `, CPF ${esc(d.fiadorCpf)}` : ''}, que assina este contrato como fiador(a) e principal pagador(a), respondendo solidariamente por todas as obrigações do(a) LOCATÁRIO(A) até a efetiva entrega das chaves`, seguro: 'seguro-fiança locatícia contratado pelo(a) LOCATÁRIO(A), em favor do(a) LOCADOR(A), mantido durante toda a locação', nenhuma: 'nenhuma garantia, por opção das partes' }[d.garantia];
+  return `<h2>CONTRATO DE LOCAÇÃO RESIDENCIAL</h2>
+  <p><b>LOCADOR(A):</b> ${quem(l)}.</p><p><b>LOCATÁRIO(A):</b> ${quem(c)}.</p>
+  <p><b>INTERMEDIAÇÃO:</b> ${esc(cfg.nome)}, corretor(a) de imóveis, CRECI ${esc(cfg.creci)}.</p>
+  <p>As partes ajustam a presente locação, regida pela Lei nº 8.245/1991, nas cláusulas a seguir.</p>
+  ${cl(1, 'DO OBJETO E DA DESTINAÇÃO')}<p>O(A) LOCADOR(A) dá em locação ao(à) LOCATÁRIO(A) o imóvel ${esc(descImv(i))}, destinado exclusivamente a fins residenciais.</p>
+  ${cl(2, 'DO PRAZO')}<p>A locação terá prazo de ${esc(d.meses)} meses, de ${dataBR(d.inicio)} a ${dataBR(fim)}.</p>
+  ${cl(3, 'DO ALUGUEL')}<p>O aluguel mensal é de <b>${brl(d.valor)}</b> (${extenso(d.valor)}), com vencimento todo dia ${esc(d.venc)}, pago por ${esc(d.formaPag)}. O atraso sujeita o(a) LOCATÁRIO(A) a multa de 10% e juros de 1% ao mês sobre o valor devido.</p>
+  ${cl(4, 'DO REAJUSTE')}<p>O aluguel será reajustado a cada 12 meses pela variação acumulada do ${esc(d.indice)} ou, na sua falta, por índice oficial que o substitua.</p>
+  ${cl(5, 'DOS ENCARGOS')}<p>Correm por conta do(a) LOCATÁRIO(A) o IPTU, as despesas ordinárias de condomínio, água, energia, gás e demais consumos do imóvel; as despesas extraordinárias de condomínio cabem ao(à) LOCADOR(A) (arts. 22 e 23 da Lei nº 8.245/1991).</p>
+  ${cl(6, 'DA GARANTIA')}<p>Em garantia das obrigações deste contrato, as partes adotam ${gar}. É vedada mais de uma modalidade de garantia no mesmo contrato.</p>
+  ${cl(7, 'DA VISTORIA E DA CONSERVAÇÃO')}<p>O imóvel é entregue no estado descrito no termo de vistoria de entrada, que integra este contrato. O(A) LOCATÁRIO(A) se obriga a conservá-lo e a devolvê-lo no mesmo estado, ressalvado o desgaste natural do uso. Benfeitorias e alterações dependem de autorização por escrito do(a) LOCADOR(A).</p>
+  ${cl(8, 'DA DEVOLUÇÃO ANTECIPADA')}<p>Se o(a) LOCATÁRIO(A) devolver o imóvel antes do fim do prazo, pagará multa equivalente a 3 (três) aluguéis, reduzida proporcionalmente ao tempo de contrato já cumprido (art. 4º da Lei nº 8.245/1991).</p>
+  ${cl(9, 'DO FORO')}<p>Fica eleito o foro da comarca de ${esc((cfg.cidade || '').split(/[–-]/)[0].trim() || '__________')} para dirimir questões oriundas deste contrato.</p>
+  <p>E, por estarem de acordo, assinam o presente em vias de igual teor, na presença de duas testemunhas.</p>`;
+}
+
+/* ---------- publicar nas redes ---------- */
+const carregaImg = src => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+function cobrir(ctx, im, x, y, w, h) { const s = Math.max(w / im.width, h / im.height), sw = w / s, sh = h / s; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function linhas(ctx, txt, maxW, maxL) { const ws = String(txt).split(/\s+/), out = []; let l = ''; for (const w of ws) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { out.push(l); l = w; } else l = t; } if (l) out.push(l); if (out.length > maxL) { out.length = maxL; out[maxL - 1] = out[maxL - 1].replace(/\s*\S*$/, '') + '…'; } return out; }
+const PET = '#2F4542', GOLD = '#C8A06B', CREME = '#FAF8F4';
+async function fontesProntas() { try { await Promise.all(['400 90px Marcellus', '600 44px Montserrat', '700 34px Montserrat', '500 30px Montserrat'].map(f => document.fonts.load(f))); } catch (e) {} }
+function semFoto(ctx, x, y, w, h) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3E5A56'); g.addColorStop(1, PET); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); ctx.strokeStyle = GOLD; ctx.lineWidth = 10; const cx = x + w / 2, cy = y + h / 2; ctx.beginPath(); ctx.moveTo(cx - 170, cy); ctx.lineTo(cx, cy - 150); ctx.lineTo(cx + 170, cy); ctx.stroke(); ctx.strokeStyle = CREME; ctx.strokeRect(cx - 120, cy - 20, 240, 170); }
+async function arteCapa(i, H) {
+  const W = 1080, sT = H > 1500 ? 210 : 0, sB = H > 1500 ? 230 : 0, P = 480 + sB, fotoH = H - P, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const foto = i.fotos && i.fotos[0] ? await carregaImg(i.fotos[0]) : null, lg = await carregaImg(logo());
+  if (foto) cobrir(ctx, foto, 0, 0, W, fotoH); else semFoto(ctx, 0, 0, W, fotoH);
+  const g = ctx.createLinearGradient(0, fotoH - 220, 0, fotoH); g.addColorStop(0, 'rgba(47,69,66,0)'); g.addColorStop(1, 'rgba(47,69,66,.85)'); ctx.fillStyle = g; ctx.fillRect(0, fotoH - 220, W, 220);
+  if (lg) { const lw = 400, lh = lw * lg.height / lg.width; ctx.fillStyle = 'rgba(250,248,244,.94)'; rr(ctx, 40, 40 + sT, lw + 56, lh + 40, 22); ctx.fill(); ctx.drawImage(lg, 68, 60 + sT, lw, lh); }
+  const selo = i.fin === 'Aluguel' ? 'PARA ALUGAR' : 'À VENDA'; ctx.font = '700 34px Montserrat, sans-serif'; const sw = ctx.measureText(selo).width + 56;
+  ctx.fillStyle = GOLD; rr(ctx, W - 40 - sw, 46 + sT, sw, 70, 35); ctx.fill(); ctx.fillStyle = PET; ctx.textBaseline = 'middle'; ctx.fillText(selo, W - 40 - sw + 28, 82 + sT);
+  ctx.fillStyle = PET; ctx.fillRect(0, fotoH, W, P); ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = GOLD; ctx.font = '400 96px Marcellus, Georgia, serif'; const pr = brl(i.preco).replace(',00', ''); ctx.fillText(pr, 60, fotoH + 120);
+  if (i.fin === 'Aluguel') { const pw = ctx.measureText(pr).width; ctx.font = '500 40px Montserrat, sans-serif'; ctx.fillText('/mês', 72 + pw, fotoH + 120); }
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '600 46px Montserrat, sans-serif'; let y = fotoH + 192; for (const l of linhas(ctx, i.titulo, W - 120, 2)) { ctx.fillText(l, 60, y); y += 56; }
+  ctx.fillStyle = '#C9D3D0'; ctx.font = '500 34px Montserrat, sans-serif'; ctx.fillText([i.bairro, i.cidade].filter(Boolean).join(' · '), 60, y + 6);
+  const spec = [i.quartos ? i.quartos + ' quartos' : '', i.vagas ? i.vagas + (i.vagas > 1 ? ' vagas' : ' vaga') : '', i.construida ? i.construida + ' m² constr.' : i.area ? i.area + ' m²' : ''].filter(Boolean).join('   ·   ');
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '600 34px Montserrat, sans-serif'; ctx.fillText(spec, 60, y + 62);
+  ctx.fillStyle = GOLD; ctx.fillRect(60, H - 92 - sB, W - 120, 2);
+  ctx.fillStyle = '#E6DECD'; ctx.font = '500 28px Montserrat, sans-serif'; ctx.fillText(`${D.cfg.nome} · CRECI ${D.cfg.creci}${D.cfg.fone ? ' · ' + D.cfg.fone : ''}`, 60, H - 44 - sB);
+  ctx.textAlign = 'right'; ctx.fillText(i.cod, W - 60, H - 44 - sB); ctx.fillStyle = 'rgba(200,160,107,.85)'; ctx.font = '500 22px Montserrat, sans-serif'; ctx.fillText('feito no ImóvelCase · versão de teste', W - 60, H - 104 - sB); ctx.textAlign = 'left';
+  return cv;
+}
+async function arteFoto(i, src, H, n, tot) {
+  const W = 1080, faixa = H > 1500 ? 360 : 130, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  const foto = await carregaImg(src), lg = await carregaImg(logo());
+  if (foto) cobrir(ctx, foto, 0, 0, W, H - faixa); ctx.fillStyle = CREME; ctx.fillRect(0, H - faixa, W, faixa);
+  if (lg) { const lw = 330, lh = lw * lg.height / lg.width; ctx.drawImage(lg, 50, H - faixa + 65 - lh / 2, lw, lh); }
+  ctx.fillStyle = PET; ctx.font = '600 32px Montserrat, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${i.cod} · ${brl(i.preco).replace(',00', '')}${i.fin === 'Aluguel' ? '/mês' : ''}`, W - 50, H - faixa + 47);
+  ctx.fillStyle = '#66716F'; ctx.font = '500 26px Montserrat, sans-serif'; ctx.fillText(`CRECI ${D.cfg.creci} · ${n}/${tot}`, W - 50, H - faixa + 87);
+  return cv;
+}
+const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+function legenda(i) {
+  const cid = semAcento((i.cidade || D.cfg.cidade).split(/[–-]/)[0]), tipo = semAcento(i.tipo), fin = i.fin === 'Aluguel' ? 'paraalugar' : 'avenda';
+  const spec = [i.quartos ? `🛏 ${i.quartos} quartos${num(i.suites) ? ` (${plural(num(i.suites), 'suíte', 'suítes')})` : ''}` : '', num(i.banheiros) ? `🚿 ${plural(num(i.banheiros), 'banheiro', 'banheiros')}` : '', num(i.salas) ? `🛋 ${plural(num(i.salas), 'sala', 'salas')}` : '', i.vagas ? `🚗 ${i.vagas} vaga${i.vagas > 1 ? 's' : ''}` : '', i.area ? `📐 ${i.area} m² de área${i.construida ? ` · ${i.construida} m² construídos` : ''}` : '', (i.itens || []).length ? `✨ ${i.itens.join(', ')}` : ''].filter(Boolean).join('\n');
+  return `🏡 ${i.titulo.toUpperCase()}
+📍 ${[i.bairro, i.cidade].filter(Boolean).join(', ')}
+
+${spec}
+💰 ${brl(i.preco)}${i.fin === 'Aluguel' ? '/mês' : ''}
+${i.desc ? '\n' + i.desc + '\n' : ''}
+📲 Agende sua visita${D.cfg.fone ? ` pelo WhatsApp ${D.cfg.fone}` : ' pelo direct'}.
+Cód. ${i.cod}
+
+${D.cfg.nome} · Corretor de Imóveis · CRECI ${D.cfg.creci}
+
+#${tipo}${fin} #imoveis${cid} #${cid} #${semAcento(i.bairro)}${cid} #corretordeimoveis #imoveis #${i.fin === 'Aluguel' ? 'aluguel' : 'venda'}`;
+}
+async function gerarArtes(i, formato, todas) {
+  await fontesProntas(); const H = formato === 'story' ? 1920 : 1350;
+  const cvs = [await arteCapa(i, H)];
+  if (todas && i.fotos) for (let k = 1; k < i.fotos.length; k++) cvs.push(await arteFoto(i, i.fotos[k], H, k + 1, i.fotos.length));
+  return cvs;
+}
+const paraArquivo = (cv, nome) => new Promise(ok => cv.toBlob(b => ok(new File([b], nome, { type: 'image/jpeg' })), 'image/jpeg', .9));
+function publicarRedes(id) {
+  const i = imv(id); if (!i) return; let cvs = [], formato = 'feed', todas = true;
+  abrir('Publicar nas redes', `
+    <div class="filtros" id="rdFmt"><button class="on" data-f="feed">Feed (4:5)</button><button data-f="story">Story / Status (9:16)</button></div>
+    ${i.fotos && i.fotos.length > 1 ? `<label class="row" style="margin:0 0 10px;font-size:14px"><input type="checkbox" id="rdTodas" checked style="width:20px;height:20px"> Carrossel com todas as ${i.fotos.length} fotos</label>` : ''}
+    ${!i.fotos || !i.fotos.length ? '<div class="aviso">Este imóvel ainda não tem fotos. A arte sai com uma ilustração; adicione fotos em Editar para um post mais forte.</div>' : ''}
+    ${!D.cfg.fone ? '<div class="aviso">Cadastre seu WhatsApp em Mais → Ajustes para ele aparecer na arte e na legenda.</div>' : ''}
+    <div class="fotos" id="rdPrev"><span class="meta">Gerando a arte…</span></div>
+    <label class="f">Legenda (pode editar)<textarea id="rdLeg" style="min-height:220px">${esc(legenda(i))}</textarea></label>
+    <p class="meta">No Instagram, a legenda não vai junto automaticamente: ao tocar em <b>Compartilhar</b>, ela é copiada. É só colar na hora de escrever a legenda.</p>`,
+    [{ t: 'Baixar imagens', cls: 'ghost', fn: baixar }, { t: 'Copiar legenda', cls: 'ghost', fn: copiar }, { t: 'Compartilhar', cls: 'gold', fn: compartilhar }]);
+  async function desenhar() { $('#rdPrev').innerHTML = '<span class="meta">Gerando a arte…</span>'; cvs = await gerarArtes(i, formato, todas); $('#rdPrev').innerHTML = cvs.map((c, k) => `<img src="${c.toDataURL('image/jpeg', .7)}" alt="Arte ${k + 1}" style="height:${formato === 'story' ? 300 : 240}px">`).join(''); }
+  async function copiar(silencioso) { try { await navigator.clipboard.writeText($('#rdLeg').value); if (silencioso !== true) toast('Legenda copiada.'); return true; } catch (e) { if (silencioso !== true) toast('Não deu para copiar: selecione o texto e copie.'); return false; } }
+  async function arquivos() { return Promise.all(cvs.map((c, k) => paraArquivo(c, `${i.cod}-${formato}-${k + 1}.jpg`))); }
+  async function baixar() { const fs = await arquivos(); fs.forEach((f, k) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); }, k * 400)); toast(`${fs.length} imagem(ns) baixada(s).`); }
+  async function compartilhar() {
+    const ok = await copiar(true); const fs = await arquivos();
+    if (navigator.canShare && navigator.canShare({ files: fs })) {
+      try { await navigator.share({ files: fs, text: $('#rdLeg').value }); toast(ok ? 'Pronto! A legenda está copiada para colar.' : 'Compartilhado.'); } catch (e) { if (e.name !== 'AbortError') toast('Não foi possível compartilhar. Use "Baixar imagens".'); }
+    } else { toast('Este aparelho não compartilha imagens direto. Baixando as imagens…'); baixar(); }
+  }
+  $('#rdFmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; formato = b.dataset.f; $('#rdFmt').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); desenhar(); };
+  const t = $('#rdTodas'); if (t) t.onchange = () => { todas = t.checked; desenhar(); };
+  desenhar();
+}
+
+/* ---------- composição do imóvel ---------- */
+const COMODOS = [['quartos', 'Quartos'], ['suites', 'Suítes'], ['salas', 'Salas'], ['banheiros', 'Banheiros'], ['cozinhas', 'Cozinhas'], ['vagas', 'Vagas']];
+const ITENS = ['Varanda', 'Área de serviço', 'Quintal', 'Jardim', 'Piscina', 'Churrasqueira', 'Closet', 'Escritório', 'Despensa', 'Garagem coberta', 'Murado', 'Portão eletrônico', 'Energia solar', 'Poço / cisterna', 'Mobiliado', 'Condomínio fechado', 'Aceita financiamento', 'Aceita permuta'];
+const COMERCIAIS = ['Aceita financiamento', 'Aceita permuta', 'Mobiliado'];
+const plural = (n, s, p) => `${n} ${n == 1 ? s : p}`;
+function composicao(i, comItens = true) {
+  const q = num(i.quartos), su = num(i.suites), p = [];
+  if (q) p.push(plural(q, 'quarto', 'quartos') + (su ? ` (${plural(su, 'suíte', 'suítes')})` : ''));
+  else if (su) p.push(plural(su, 'suíte', 'suítes'));
+  if (num(i.salas)) p.push(plural(num(i.salas), 'sala', 'salas'));
+  if (num(i.banheiros)) p.push(plural(num(i.banheiros), 'banheiro', 'banheiros'));
+  if (num(i.cozinhas)) p.push(plural(num(i.cozinhas), 'cozinha', 'cozinhas'));
+  if (num(i.vagas)) p.push(plural(num(i.vagas), 'vaga de garagem', 'vagas de garagem'));
+  const it = comItens ? [...(i.itens || []).filter(x => comItens !== 'doc' || !COMERCIAIS.includes(x)), ...(i.outros ? [i.outros] : [])].map(x => x.toLowerCase()) : [];
+  return [p.join(', '), it.join(', ')].filter(Boolean).join('; ');
+}
+const stepper = (rot, nome, val) => `<div class="step"><span>${rot}</span><div><button type="button" data-st="-" aria-label="Menos ${rot}">−</button><input name="${nome}" value="${num(val) || 0}" inputmode="numeric" aria-label="${rot}"><button type="button" data-st="+" aria-label="Mais ${rot}">+</button></div></div>`;
+const camposComp = i => `<fieldset><legend>Composição</legend><div class="steps">${COMODOS.map(([k, r]) => stepper(r, k, i[k])).join('')}</div>
+  <p class="meta" style="margin:10px 0 6px">Marque o que o imóvel tem:</p><div class="itens">${ITENS.map(t => `<label class="it"><input type="checkbox" data-item="${esc(t)}" ${(i.itens || []).includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+  ${campo('Outros itens (opcional)', 'outros', i.outros, 'text', 'placeholder="Ex.: poço artesiano, depósito nos fundos"')}</fieldset>`;
+function ligarComp() {
+  const c = $('#fCorpo');
+  c.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const inp = b.parentNode.querySelector('input'); inp.value = Math.max(0, num(inp.value) + (b.dataset.st === '+' ? 1 : -1)); });
+}
+const lerItens = () => [...document.querySelectorAll('#fCorpo [data-item]')].filter(x => x.checked).map(x => x.dataset.item);
+/* cadastro rápido a partir de um documento */
+const NOVO = '__novo';
+function ligarNovo(reabrir) {
+  $('#fCorpo').querySelectorAll('select').forEach(s => { if (![...s.options].some(o => o.value === NOVO)) return; s.addEventListener('change', () => {
+    if (s.value !== NOVO) return; const campoNome = s.name, estado = reabrir.salvarEstado();
+    const volta = id => reabrir.abrir(estado, campoNome, id);
+    if (s.dataset.novo === 'imv') formImovel({}, volta); else formCliente({}, volta);
+  }); });
+}
+/* como usar */
+const AJUDA = [
+  ['Primeiros passos', ['Instale na tela inicial. Android (Chrome): menu ⋮ → "Instalar app". iPhone (Safari): Compartilhar → "Adicionar à Tela de Início".', 'Em Mais → Ajustes, preencha WhatsApp, e-mail, CPF, cidade, nº do CNAI (se tiver) e o breve currículo. Toque em Salvar dados.', 'Os cadastros "(exemplo)" são fictícios. Para começar de verdade: Mais → Ajustes → Apagar tudo e começar do zero.']],
+  ['Seu teste grátis de 3 dias', ['O tempo que falta aparece no topo da tela. O teste começa quando você informa seus dados na primeira abertura.', 'Tudo do Plano Pro está liberado. A consulta CPF/CNPJ é do Premium e aparece bloqueada.', 'Os documentos saem com a marca d\'água "demonstração": servem para conhecer o app, não para uso com clientes reais.', 'Para comparar as versões: Mais → Planos e funcionalidades.', 'Antes do fim do teste, faça Mais → Ajustes → Baixar cópia. No app contratado, Restaurar cópia traz tudo de volta.']],
+  ['Agenda', ['+ Novo: escolha tipo, data, hora, cliente e imóvel.', 'Confirmar no WhatsApp manda a mensagem pronta para o cliente.', 'Na visita, toque em Ficha de visita para o cliente assinar na hora.', 'Depois do compromisso, toque em Concluir.']],
+  ['Clientes', ['+ Novo: nome, tipo, WhatsApp, e-mail e CPF (o CPF vai para os contratos).', 'Atualize a etapa: Lead, Visita, Proposta, Fechado ou Perdido.', 'Em "O que procura", informe tipo, bairro, quartos e faixa de preço: o app mostra os imóveis que combinam.', 'Na ficha do cliente, Enviar imóveis manda as opções pelo WhatsApp dele.']],
+  ['Imóveis', ['+ Novo: tipo, título, preço, áreas, endereço e descrição. O código é automático.', 'Em Composição, use + e − para quartos, suítes, salas, banheiros, cozinhas e vagas, e marque os itens (varanda, piscina…). Isso entra sozinho nos documentos, na ficha e nos posts.', 'Fotos: Tirar foto abre a câmera; Galeria escolhe várias. A primeira é a capa.', 'Na ficha, responda o Checklist da documentação. Cada "Não" mostra o que fazer e o contato para regularizar.']],
+  ['Publicar nas redes', ['No card do imóvel, toque em Publicar nas redes.', 'Escolha Feed (4:5) ou Story/Status (9:16). Com várias fotos, deixe o Carrossel marcado.', 'Toque em Compartilhar e escolha Instagram, Facebook ou WhatsApp.', 'No Instagram, a legenda já está copiada: na tela de legenda, toque e segure e escolha Colar.']],
+  ['Documentos e assinatura', ['Na aba Documentos, escolha o tipo, o cliente e o imóvel. Se ainda não estiverem cadastrados, use "+ Cadastrar novo…" na própria lista.', 'Toque em Gerar documento. No topo, os botões Assinar: cada pessoa assina com o dedo e você toca em Salvar assinatura.', 'Gerar PDF → "Salvar como PDF" e envie pelo WhatsApp.', 'Os textos são modelos de referência: peça a revisão de um advogado antes de usar com clientes reais.']],
+  ['Avaliação (PTAM) · Plano Pro', ['Mais → Avaliação (PTAM) → + Novo parecer.', 'Escolha o imóvel e toque em Puxar dados do imóvel.', 'Cadastre de 3 a 5 ou mais imóveis parecidos (valor e área). Fatores de localização e padrão: acima de 1 se o seu imóvel é melhor que a amostra, abaixo de 1 se é pior.', 'Confira o valor em Resultado, toque em Gerar parecer, assine e gere o PDF.']],
+  ['Medir área', ['Mais → Medir área, ou no cadastro do imóvel: Calcular área pelas medidas da trena.', 'Retângulo: informe frente e profundidade.', 'Terreno irregular (3 a 10 lados): escolha o número de lados, siga o croqui-guia com os cantos numerados e meça todos os lados e as diagonais pedidas, a partir do canto 1. O app avisa se algum triângulo não fecha.', 'Cômodos: some largura × comprimento de cada cômodo para chegar à área construída.', 'Toque em Usar no imóvel para levar a área ao cadastro. É uma medição expedita: para documentos de registro, faça levantamento topográfico.']],
+  ['Financeiro e cópia de segurança', ['Mais → Financeiro → + Nova comissão. Quando receber, mude para Recebida. Gerar recibo cria o recibo com valor por extenso.', 'Mais → Ajustes → Baixar cópia: faça de vez em quando. Restaurar cópia recupera tudo num celular novo.', 'Para atualizar o app, abra com internet. Se uma novidade não aparecer, feche e abra de novo.']]
+];
+const PLANOS = [
+  ['Organização do dia a dia'],
+  ['Agenda com confirmação pelo WhatsApp', 1, 1, 1], ['Clientes com etapa e imóveis compatíveis', 1, 1, 1], ['Imóveis: composição, até 8 fotos e ficha', 1, 1, 1], ['Financeiro: comissões e parcerias', 1, 1, 1], ['Cópia de segurança', 1, 1, 1],
+  ['Documentos com assinatura na tela e PDF'],
+  ['Autorização de venda, ficha de visita, proposta e recibo', 1, 1, 1], ['Promessa de compra e venda e contrato de locação', 1, 1, 1],
+  ['Divulgação e campo'],
+  ['Artes para Instagram, Facebook e WhatsApp (feed, story, carrossel)', 1, 1, 1], ['Medir área pelas medidas da trena', 1, 1, 1],
+  ['Documentação do imóvel'],
+  ['Checklist da documentação e Central de Documentação', 1, 1, 1],
+  ['Avaliação e consultas'],
+  ['Avaliação PTAM (parecer de valor de mercado)', 0, 1, 1], ['Consulta CPF/CNPJ (telefone e endereço; por créditos)', 0, 0, 1], ['Publicação automática nas redes (em breve)', 0, 0, 1]
+];
+const PLANOS_RESUMO = [['Agenda, clientes, imóveis, financeiro, documentos com assinatura, artes para as redes, medir área e checklist da documentação', 1, 1, 1], ['Avaliação PTAM', 0, 1, 1], ['Consulta CPF/CNPJ (créditos)', 0, 0, 1], ['Publicação automática nas redes (em breve)', 0, 0, 1]];
+function tabelaPlanos(resumo) {
+  return `<table class="planos"><thead><tr><th>Funcionalidade</th><th>Essencial</th><th class="pro">Pro</th><th>Premium</th></tr></thead><tbody>${(resumo ? PLANOS_RESUMO : PLANOS).map(l => l.length === 1 ? `<tr class="grupo"><td colspan="4">${l[0]}</td></tr>` : `<tr><td>${l[0]}</td>${l.slice(1).map(v => `<td class="${v ? 's' : 'n'}">${v ? '✓' : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const INCLUSO = 'Em todos os planos: app com a sua logo e o seu endereço próprio, documentos sem marca d\'água, dados guardados na nuvem e suporte pelo WhatsApp.';
+function telaPlanos() {
+  return titulo('Planos e funcionalidades', 'O que cada versão do ImóvelCase inclui', voltar) + `<div class="card"><p class="meta" style="margin-top:0">Neste teste você está usando tudo do <b>Plano Pro</b>. A consulta CPF/CNPJ é do Premium.</p>${tabelaPlanos()}<p class="meta">${INCLUSO}</p><div class="row"><a class="btn gold" href="${linkContratar()}" target="_blank" rel="noopener">Quero contratar</a></div></div>`;
+}
+function telaAjuda() {
+  return titulo('Como usar', 'Passo a passo de cada parte do app', voltar) + AJUDA.map(([t, ps], k) => `<details class="card ajuda" ${k === 0 ? 'open' : ''}><summary><h3>${k + 1}. ${t}</h3></summary><ol>${ps.map(p => `<li>${esc(p)}</li>`).join('')}</ol></details>`).join('');
+}
+
+/* ---------- licença: identidade fixa e ativação ---------- */
+const LICENCA = { get nome() { return DEMO.nome; }, get creci() { return DEMO.creci; }, plano: 'pro', comercial: COMERCIAL };
+async function sha256(t) {
+  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  catch (e) { /* fallback simples (sem Web Crypto) */
+    const K = [], H = [], r = (x, n) => (x >>> n) | (x << (32 - n)); let p = 2, c = 0;
+    while (c < 64) { let ok = true; for (let i = 2; i * i <= p; i++) if (p % i === 0) { ok = false; break; } if (ok) { if (c < 8) H[c] = (Math.pow(p, 1 / 2) * 2 ** 32) | 0; K[c++] = (Math.pow(p, 1 / 3) * 2 ** 32) | 0; } p++; }
+    const by = [...new TextEncoder().encode(t)], l = by.length * 8; by.push(0x80); while (by.length % 64 !== 56) by.push(0);
+    for (let i = 7; i >= 0; i--) by.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+    for (let j = 0; j < by.length; j += 64) { const w = []; for (let i = 0; i < 16; i++) w[i] = (by[j + 4 * i] << 24) | (by[j + 4 * i + 1] << 16) | (by[j + 4 * i + 2] << 8) | by[j + 4 * i + 3];
+      for (let i = 16; i < 64; i++) { const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0; }
+      let [a, b, cc, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & cc) ^ (b & cc))) | 0; h = g; g = f; f = e; e = (d + t1) | 0; d = cc; cc = b; b = a; a = (t1 + t2) | 0; }
+      [a, b, cc, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) | 0); }
+    return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+}
+function controle(d) { let h = 2166136261; for (const ch of String(d.id) + '|' + LICENCA.creci + '|' + d.tipo + '|' + d.data) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } const s = (h >>> 0).toString(36).toUpperCase().padStart(7, '0'); return 'IC-' + s.slice(0, 4) + '-' + s.slice(4); }
+/* início, contagem e fim do teste (registro em 3 lugares do aparelho; vale a data mais antiga) */
+function lerCookie() { const m = document.cookie.match(/(?:^|; )icdemo=(\d+)/); return m ? +m[1] : 0; }
+function idb(modo, valor) { return new Promise(ok => { try { const r = indexedDB.open('imovelcase_demo', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => ok(null);
+  r.onsuccess = () => { try { const tx = r.result.transaction('k', modo === 'ler' ? 'readonly' : 'readwrite'), st = tx.objectStore('k'); if (modo === 'ler') { const g = st.get('teste'); g.onsuccess = () => ok(g.result || null); g.onerror = () => ok(null); } else { st.put(valor, 'teste'); tx.oncomplete = () => ok(true); tx.onerror = () => ok(null); } } catch (e) { ok(null); } }; } catch (e) { ok(null); } }); }
+async function gravarTeste() { DEMO.visto = Math.max(DEMO.visto || 0, Date.now()); try { localStorage.setItem(CHAVE_TESTE, JSON.stringify(DEMO)); } catch (e) {} document.cookie = `icdemo=${DEMO.ini}; max-age=${60 * 60 * 24 * 400}; path=/; SameSite=Lax`; await idb('gravar', JSON.parse(JSON.stringify(DEMO))); }
+async function carregarTeste() {
+  const salvo = await idb('ler'), ck = lerCookie(), ls = DEMO.ini ? DEMO : null;
+  const inis = [ls && ls.ini, salvo && salvo.ini, ck].filter(Boolean);
+  if (!inis.length) return false;
+  const base = ls && ls.nome !== 'Seu Nome' ? ls : salvo || ls || {};
+  DEMO = Object.assign({}, base, { ini: Math.min(...inis), visto: Math.max(...[ls && ls.visto, salvo && salvo.visto, Date.now()].filter(Boolean)) });
+  DEMO.nome = DEMO.nome || 'Seu Nome'; DEMO.creci = DEMO.creci || '0000';
+  await gravarTeste(); return true;
+}
+const restante = () => DEMO.ini ? DEMO.ini + TESTE_MS - Math.max(Date.now(), DEMO.visto || 0) : TESTE_MS;
+function textoRestante() { const r = restante(); if (r <= 0) return 'Seu teste terminou'; const th = Math.ceil(r / 36e5), d = Math.floor(th / 24), hs = th % 24; return 'Faltam ' + (d ? `${d} dia${d > 1 ? 's' : ''}${hs ? ` e ${hs} h` : ''}` : `${hs} hora${hs > 1 ? 's' : ''}`) + ' de teste grátis'; }
+function chipTeste() { const el = $('#planoTopo'), r = restante(); el.classList.toggle('fim', r <= 0); if (r <= 0) { el.textContent = 'Teste encerrado'; return; } const th = Math.ceil(r / 36e5), d = Math.floor(th / 24), hs = th % 24; el.textContent = 'Teste grátis · ' + (d ? `${d}d${hs ? ' ' + hs + 'h' : ''}` : `${hs}h`); }
+function linkContratar() { return `https://wa.me/${COMERCIAL}?text=${encodeURIComponent(`Olá! Testei o ImóvelCase e quero contratar.\n\nNome: ${DEMO.nome}\nCRECI: ${DEMO.creci}\nCidade: ${DEMO.cidade || ''}\nWhatsApp: ${DEMO.fone || ''}`)}`; }
+function telaInicioTeste() {
+  const el = document.createElement('div'); el.id = 'teste';
+  el.innerHTML = `<div class="ativ-box"><div class="marca">${MARCA_SVG}<b>ImóvelCase</b><i>desenvolvido por Monólitos Digital</i></div>
+    <h2>Teste grátis por ${TESTE_DIAS} dias</h2><p>O app do corretor de imóveis: agenda, clientes, imóveis, documentos com assinatura na tela, avaliação (PTAM), artes para as redes e medição de área. No teste, tudo do Plano Pro fica liberado. Para começar, informe seus dados — eles aparecem nos documentos e nas artes.</p>
+    <label class="f">Seu nome completo<input id="tNome" autocomplete="name" maxlength="60"></label>
+    <div class="cols"><label class="f">CRECI<input id="tCreci" inputmode="numeric" maxlength="12"></label><label class="f">WhatsApp<input id="tFone" type="tel" autocomplete="tel" maxlength="20"></label></div>
+    <label class="f">Cidade<input id="tCid" placeholder="Ex.: Fortaleza – CE" maxlength="40"></label>
+    <p class="meta">Nome e CRECI ficam fixos durante o teste. Os dados ficam só neste aparelho. Os documentos saem com a marca d'água "demonstração".</p>
+    <button class="btn gold" id="tBtn" style="width:100%">Começar meu teste de ${TESTE_DIAS} dias</button><p id="tMsg" class="meta" style="min-height:22px"></p></div>`;
+  document.body.appendChild(el);
+  $('#tBtn').onclick = async () => {
+    const nome = $('#tNome').value.trim().replace(/\s+/g, ' '), creci = $('#tCreci').value.trim(), fone = $('#tFone').value.trim(), cidade = $('#tCid').value.trim();
+    if (nome.split(' ').length < 2) return $('#tMsg').textContent = 'Informe nome e sobrenome.';
+    if (!/\d{3,}/.test(creci)) return $('#tMsg').textContent = 'Informe o número do CRECI.';
+    DEMO = { nome, creci, fone, cidade, ini: Date.now(), visto: Date.now() }; await gravarTeste();
+    D = exemplo(); salvar(); LOGO_DEMO = ''; render(); el.remove(); toast(`Bem-vindo, ${nome.split(' ')[0]}! Seu teste vai até ${new Date(DEMO.ini + TESTE_MS).toLocaleDateString('pt-BR')}.`);
+  };
+}
+function telaFimTeste() {
+  if ($('#teste')) return; const el = document.createElement('div'); el.id = 'teste';
+  el.innerHTML = `<div class="ativ-box"><div class="marca">${MARCA_SVG}<b>ImóvelCase</b><i>desenvolvido por Monólitos Digital</i></div>
+    <h2>Seu teste de ${TESTE_DIAS} dias terminou</h2><p>${esc(DEMO.nome.split(' ')[0])}, obrigado por testar o ImóvelCase! Para continuar, contrate o app com a <b>sua logo</b>, o seu endereço próprio e documentos sem marca d'água.</p>
+    <div style="margin:10px 0 14px">${tabelaPlanos(true)}</div>
+    <a class="btn gold" style="width:100%;margin-bottom:8px" href="${linkContratar()}" target="_blank" rel="noopener">Quero contratar o ImóvelCase</a>
+    <button class="btn ghost" id="tBk" style="width:100%">Baixar meus dados</button>
+    <p class="meta" style="margin-top:10px">Guarde a cópia: ela pode ser restaurada no app contratado, com seus clientes, imóveis e documentos. WhatsApp comercial: (85) 99203-7085.</p></div>`;
+  document.body.appendChild(el); $('#tBk').onclick = () => ACOES.backup();
+}
+function gerarLogo() {
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), nome = (DEMO.nome || 'Seu Nome').toUpperCase(), sub = `CORRETOR DE IMÓVEIS · CRECI ${DEMO.creci || ''}`;
+  ctx.font = '400 64px Marcellus, Georgia, serif'; const w1 = ctx.measureText(nome).width; ctx.font = '600 24px Montserrat, sans-serif'; const w2 = ctx.measureText(sub).width;
+  cv.width = Math.ceil(Math.max(w1, w2) + 20); cv.height = 124;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = GOLD; ctx.font = '400 64px Marcellus, Georgia, serif'; ctx.fillText(nome, cv.width / 2, 66);
+  ctx.fillStyle = PET; ctx.font = '600 24px Montserrat, sans-serif'; ctx.fillText(sub, cv.width / 2, 110);
+  return cv.toDataURL('image/png');
+}
+async function vigiarTeste() { if (!DEMO.ini) return; DEMO.visto = Math.max(DEMO.visto || 0, Date.now()); try { localStorage.setItem(CHAVE_TESTE, JSON.stringify(DEMO)); } catch (e) {} chipTeste(); if (restante() <= 0) telaFimTeste(); }
+function abertura() {
+  const el = document.createElement('div'); el.id = 'abre'; el.innerHTML = `<div class="marca">${MARCA_SVG}<b>ImóvelCase</b><i>desenvolvido por Monólitos Digital</i><small style="margin-top:14px">${LICENCA.nome} · Corretor de Imóveis</small></div>`;
+  document.body.appendChild(el); setTimeout(() => el.classList.add('sai'), 1100); setTimeout(() => el.remove(), 1600);
+}
+
+/* ---------- calculadora de área (medidas de trena) ---------- */
+const heron = (a, b, c) => { const s = (a + b + c) / 2, v = s * (s - a) * (s - b) * (s - c); return v > 0 ? Math.sqrt(v) : NaN; };
+const m2 = v => num(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NOMES4 = ['frente', 'lado direito', 'fundo', 'lado esquerdo'];
+const nomeLado = (n, i) => n === 4 ? NOMES4[i] : i === 0 ? 'frente' : '';
+function calcArea(st) {
+  if (st.modo === 'ret') { const f = num(st.frente), p = num(st.prof); if (!f || !p) return null; return { area: f * p, perim: 2 * (f + p), txt: `Frente ${m2(f)} m × profundidade ${m2(p)} m`, pts: [[0, 0], [f, 0], [f, p], [0, p]], lab: [`${m2(f)} m`, `${m2(p)} m`, `${m2(f)} m`, `${m2(p)} m`] }; }
+  if (st.modo === 'poli') {
+    const n = st.n, s = [...Array(n)].map((_, i) => num(st['s' + i])), d = k => num(st['d' + k]);
+    if (s.some(x => !x)) return null; for (let k = 2; k <= n - 2; k++) if (!d(k)) return null;
+    const ed = k => k === 1 ? s[0] : k === n - 1 ? s[n - 1] : d(k);
+    let area = 0, th = 0; const pts = [[0, 0], [s[0], 0]];
+    for (let k = 1; k <= n - 2; k++) {
+      const a = ed(k), b = s[k], c = ed(k + 1), t = heron(a, b, c);
+      if (isNaN(t)) return { erro: `As medidas não fecham no triângulo dos cantos 1, ${k + 1} e ${k + 2}: cada medida precisa ser menor que a soma das outras duas. Confira ${k + 1 === 2 ? 'o lado 1' : 'a diagonal 1→' + (k + 1)}, o lado ${k + 1} e ${k + 2 === n ? 'o lado ' + n : 'a diagonal 1→' + (k + 2)}.` };
+      area += t; th += Math.acos(Math.max(-1, Math.min(1, (a * a + c * c - b * b) / (2 * a * c)))); pts.push([c * Math.cos(th), c * Math.sin(th)]);
+    }
+    const txt = s.map((v, i) => `lado ${i + 1}${nomeLado(n, i) ? ' (' + nomeLado(n, i) + ')' : ''} ${m2(v)} m`).join('; ') + (n > 3 ? '; diagonais: ' + [...Array(n - 3)].map((_, j) => `1→${j + 3} ${m2(d(j + 2))} m`).join(', ') : '');
+    return { area, perim: s.reduce((a, b) => a + b, 0), txt: 'Terreno de ' + n + ' lados — ' + txt, pts, lab: s.map(v => `${m2(v)} m`), cantos: true, diags: [...Array(n - 3)].map((_, j) => j + 2) };
+  }
+  if (st.modo === 'com') { const rs = (st.comodos || []).filter(r => num(r.l) && num(r.c)); if (!rs.length) return null; return { area: rs.reduce((s, r) => s + num(r.l) * num(r.c), 0), txt: rs.map(r => `${r.n || 'Cômodo'} ${m2(r.l)} × ${m2(r.c)} m = ${m2(num(r.l) * num(r.c))} m²`).join('; '), rs }; }
+  return null;
+}
+function croqui(r) {
+  if (!r || !r.pts) return '';
+  const N = r.pts.length, xs = r.pts.map(p => p[0]), ys = r.pts.map(p => p[1]), mnx = Math.min(...xs), mny = Math.min(...ys), w = Math.max(...xs) - mnx || 1, h = Math.max(...ys) - mny || 1;
+  const W = 320, H = 240, k = Math.min((W - 170) / w, (H - 80) / h), ox = (W - w * k) / 2, oy = (H - h * k) / 2;
+  const P = r.pts.map(([x, y]) => [ox + (x - mnx) * k, H - (oy + (y - mny) * k)]);
+  const cx = P.reduce((t, q) => t + q[0], 0) / N, cy = P.reduce((t, q) => t + q[1], 0) / N;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:440px;display:block;margin:6px auto" role="img" aria-label="Croqui do terreno">
+    <polygon points="${P.map(p => p.join(',')).join(' ')}" fill="#F3EDE2" stroke="#2F4542" stroke-width="2" stroke-linejoin="round"/>
+    ${(r.diags || []).map(j => `<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[j][0]}" y2="${P[j][1]}" stroke="#C8A06B" stroke-width="1.5" stroke-dasharray="5 4"/>`).join('')}
+    ${P.map((p, i) => { const q = P[(i + 1) % N], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, ex = q[0] - p[0], ey = q[1] - p[1], el = Math.hypot(ex, ey) || 1;
+      let nx = -ey / el, ny = ex / el; if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+      const x = mx + nx * 10, y = my + ny * 12 + (ny > 0.3 ? 8 : ny < -0.3 ? -2 : 4), an = nx > 0.35 ? 'start' : nx < -0.35 ? 'end' : 'middle';
+      return `<text x="${x}" y="${y}" text-anchor="${an}" font-size="11" fill="#2F4542">${r.lab[i]}</text>`; }).join('')}
+    ${r.cantos ? P.map((p, i) => { const vx = p[0] - cx, vy = p[1] - cy, n = Math.hypot(vx, vy) || 1; return `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#2F4542"/><circle cx="${p[0] + vx / n * 13}" cy="${p[1] + vy / n * 13}" r="8" fill="#C8A06B"/><text x="${p[0] + vx / n * 13}" y="${p[1] + vy / n * 13 + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${i + 1}</text>`; }).join('') : ''}
+  </svg>`;
+}
+function medirArea(volta, rotulo = 'Usar no imóvel') {
+  const st = { modo: 'ret', n: 4, comodos: [{ n: 'Sala', l: '', c: '' }, { n: 'Quarto 1', l: '', c: '' }] };
+  const des = () => {
+    const f = (r, n, v) => `<label class="f">${r}<input data-m="${n}" inputmode="decimal" value="${esc(v ?? '')}" placeholder="metros"></label>`;
+    let campos = '';
+    if (st.modo === 'ret') campos = `<div class="cols">${f('Frente (m)', 'frente', st.frente)}${f('Profundidade (m)', 'prof', st.prof)}</div>`;
+    if (st.modo === 'poli') campos = `<div class="aviso" style="background:var(--soft);border-color:var(--line)"><b>Como medir:</b> numere os cantos em sequência, começando pela <b>frente esquerda (canto 1)</b> e seguindo pela frente. Meça todos os lados${st.n > 3 ? ' e as <b>diagonais do canto 1</b> até cada canto que não é vizinho dele' : ''}. O croqui abaixo mostra a numeração.</div>
+      <div class="step" style="max-width:260px;margin-bottom:10px"><span>Quantos lados tem o terreno?</span><div><button type="button" id="nMenos" aria-label="Menos lados">−</button><input value="${st.n}" readonly aria-label="Número de lados"><button type="button" id="nMais" aria-label="Mais lados">+</button></div></div>
+      <fieldset><legend>Lados</legend><div class="cols">${[...Array(st.n)].map((_, i) => f(`Lado ${i + 1} · canto ${i + 1}→${(i + 1) % st.n + 1}${nomeLado(st.n, i) ? ' (' + nomeLado(st.n, i) + ')' : ''}`, 's' + i, st['s' + i])).join('')}</div></fieldset>
+      ${st.n > 3 ? `<fieldset><legend>Diagonais</legend><div class="cols">${[...Array(st.n - 3)].map((_, j) => f(`Diagonal canto 1 → canto ${j + 3}`, 'd' + (j + 2), st['d' + (j + 2)])).join('')}</div></fieldset>` : ''}`;
+    if (st.modo === 'com') campos = `<p class="meta" style="margin-top:0">Some a área de cada cômodo (largura × comprimento) para estimar a área construída ou útil.</p>${st.comodos.map((r, k) => `<div class="cols" style="align-items:end"><label class="f">Cômodo<input data-c="${k}" data-f="n" value="${esc(r.n)}"></label><label class="f">Largura (m)<input data-c="${k}" data-f="l" inputmode="decimal" value="${esc(r.l)}"></label><label class="f">Comprimento (m)<input data-c="${k}" data-f="c" inputmode="decimal" value="${esc(r.c)}"></label></div>`).join('')}<button class="btn sm ghost" id="arAdd" style="margin-bottom:10px">+ Cômodo</button>`;
+    abrir('Medir área', `<div class="modos" id="arModo">${[['ret', 'Retângulo', 'frente × fundo'], ['poli', 'Terreno irregular', '3 a 10 lados'], ['com', 'Cômodos', 'área construída']].map(([k, t, s]) => `<button class="${st.modo === k ? 'on' : ''}" data-k="${k}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+      ${campos}<div id="arRes"></div>
+      <div class="aviso" style="margin-top:10px">Medição expedita com trena, para conferência. Para matrícula, retificação de área, desmembramento ou georreferenciamento é preciso levantamento topográfico. <a href="${zap(ZAP_MONOLITOS, `Olá! Sou o corretor ${D.cfg.nome} e preciso de um levantamento topográfico de um imóvel.`)}" target="_blank" rel="noopener">Falar com a Monólitos Topografia</a></div>`,
+      [{ t: 'Copiar medidas', cls: 'ghost', fn: async () => { const r = calcArea(st); if (!r || r.erro) return toast('Preencha as medidas.'); try { await navigator.clipboard.writeText(`${r.txt}. Área: ${m2(r.area)} m²${r.perim ? `; perímetro: ${m2(r.perim)} m` : ''} (medição expedita com trena).`); toast('Medidas copiadas.'); } catch (e) { toast('Não deu para copiar.'); } } },
+       ...(volta ? [{ t: rotulo, fn: () => { const r = calcArea(st); if (!r || r.erro) return toast('Preencha as medidas.'); volta(r, st.modo); } }] : [])]);
+    const c = $('#fCorpo');
+    const res = () => { const r = calcArea(st); $('#arRes').innerHTML = !r ? (st.modo === 'poli' ? croqui(guia(st.n)) + '<p class="meta" style="text-align:center;margin:0">Exemplo da numeração dos cantos. Digite as medidas para ver o seu terreno.</p>' : '<div class="vazio" style="padding:14px">Digite as medidas para ver a área.</div>') : r.erro ? `<div class="aviso bad">${r.erro}</div>` : `${croqui(r)}<div class="kpis" style="margin-top:8px"><div class="kpi"><span>Área</span><b>${m2(r.area)} m²</b></div>${r.perim ? `<div class="kpi claro"><span>Perímetro</span><b>${m2(r.perim)} m</b></div>` : ''}</div>`; };
+    c.oninput = e => { const t = e.target; if (t.dataset.m) st[t.dataset.m] = t.value; if (t.dataset.c !== undefined) st.comodos[+t.dataset.c][t.dataset.f] = t.value; res(); };
+    $('#arModo').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.modo = b.dataset.k; des(); };
+    const add = $('#arAdd'); if (add) add.onclick = () => { st.comodos.push({ n: 'Cômodo ' + (st.comodos.length + 1), l: '', c: '' }); des(); };
+    const nm = $('#nMenos'), np = $('#nMais'); if (nm) { nm.onclick = () => { if (st.n > 3) { st.n--; des(); } }; np.onclick = () => { if (st.n < 10) { st.n++; des(); } }; }
+    res();
+  };
+  des();
+}
+function guia(n) { const P = [...Array(n)].map((_, i) => { const a = -Math.PI / 2 - Math.PI / n + i * 2 * Math.PI / n; return [10 * Math.cos(a), 10 * Math.sin(a)]; }); return { pts: P, lab: P.map((_, i) => 'lado ' + (i + 1)), cantos: true, diags: [...Array(Math.max(0, n - 3))].map((_, j) => j + 2) }; }
+
+const ACOES = {
+  filtro: f => { filtro = f; render(); },
+  agNovo: () => formAgenda(), agEditar: id => formAgenda(D.agenda.find(a => a.id === id)),
+  agFeito: id => { const a = D.agenda.find(x => x.id === id); a.feito = !a.feito; salvar(); render(); },
+  visitaDoc: id => { const a = D.agenda.find(x => x.id === id); formDoc('visita', { cliente: a.cliente, imovel: a.imovel, data: a.data }); },
+  cliNovo: () => formCliente(), cliVer: verCliente,
+  imvNovo: () => formImovel(), imvVer: verImovel,
+  docNovo: t => formDoc(t), docVer: verDoc,
+  sub: s => { sub = s; render(); scrollTo(0, 0); },
+  travado: k => abrir(k === 'ptam' ? 'Avaliação (PTAM)' : 'Consulta CPF/CNPJ', k === 'ptam'
+    ? `<p>Gere o <b>Parecer Técnico de Avaliação Mercadológica</b> com a sua marca: amostras de mercado, tratamento dos dados e valor final, prontos em PDF.</p><p class="meta">O PTAM é o documento de avaliação próprio do corretor (Resolução COFECI 1.066/2007). O registro no CNAI é opcional, mas dá mais peso ao parecer.</p><div class="aviso">Disponível no <b>Plano Pro</b>.</div>`
+    : `<p>Encontre telefone e endereço atualizados de proprietários e clientes a partir do CPF ou CNPJ, direto no app.</p><p class="meta">Cada consulta é registrada com a finalidade, como pede a LGPD. Funciona com créditos.</p><div class="aviso">Disponível no <b>Plano Premium</b>.</div>`, []),
+  comNova: () => formComissao(), comEditar: id => formComissao(D.comissoes.find(c => c.id === id)),
+  pil: verPilula, medir: () => medirArea(), publicar: id => publicarRedes(id), ptNovo: () => formPTAM(),
+  cfgSalvar: () => { document.querySelectorAll('#cfgForm [name]').forEach(el => { if (!['nome', 'creci', 'plano', 'logo'].includes(el.name)) D.cfg[el.name] = el.value.trim(); }); salvar(); render(); toast('Dados salvos.'); },
+  logoPadrao: () => { D.cfg.logo = ''; salvar(); render(); },
+  backup: () => { const b = new Blob([JSON.stringify(D)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `imovelcase-backup-${hoje()}.json`; a.click(); toast('Cópia gerada.'); },
+  exemplo: () => confirmar('Recarregar os dados de exemplo? O que você cadastrou será substituído.', () => { D = exemplo(); salvar(); }),
+  zerar: () => confirmar('Apagar todos os clientes, imóveis, agenda, documentos e comissões deste aparelho?', () => { const cfg = D.cfg; D = { cfg, clientes: [], imoveis: [], agenda: [], docs: [], comissoes: [] }; salvar(); })
+};
+document.addEventListener('change', async e => {
+  if (e.target.id === 'bkIn' && e.target.files[0]) { try { const o = JSON.parse(await e.target.files[0].text()); if (!o.cfg || !o.clientes) throw 0; D = o; Object.assign(D.cfg, { nome: DEMO.nome, creci: DEMO.creci, plano: 'pro', logo: '' }); salvar(); render(); toast('Cópia restaurada.'); } catch (er) { toast('Arquivo inválido.'); } }
+});
+document.addEventListener('click', e => { const a = e.target.closest('#app a[data-a]'); if (a) e.preventDefault(); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  const tem = await carregarTeste();
+  if (tem) { Object.assign(D.cfg, { nome: DEMO.nome, creci: DEMO.creci, plano: 'pro', logo: '' }); }
+  salvar(); render(); abertura();
+  try { await fontesProntas(); } catch (e) {} LOGO_DEMO = ''; render();
+  if (!tem) telaInicioTeste(); else if (restante() <= 0) telaFimTeste();
+  else if (restante() < 864e5 && !sessionStorage.getItem('icAviso')) { sessionStorage.setItem('icAviso', 1); setTimeout(() => toast(textoRestante() + '. Gostou? Fale com a Monólitos Digital.'), 1800); }
+  setInterval(vigiarTeste, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) vigiarTeste(); });
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+ImóvelCase — VERSÃO DEMO (teste grátis de 3 dias)
+Monólitos Digital · 05/12/2026
+
+O QUE É
+Uma cópia do app do corretor, sem a marca do Fabio, para enviar a corretores interessados.
+- Na 1ª abertura o corretor informa nome, CRECI, WhatsApp e cidade; o teste de 3 dias (72 h) começa nesse momento.
+- Nome e CRECI ficam fixos durante o teste; a logo é gerada com o nome dele (dourado + verde-petróleo).
+- Tudo do Plano Pro liberado (inclusive PTAM). Consulta CPF/CNPJ aparece como Premium.
+- Documentos e PDFs saem com marca d'água "DEMONSTRAÇÃO · SEM VALIDADE"; artes das redes levam "feito no ImóvelCase · versão de teste".
+- No topo aparece o tempo restante; nas últimas 24 h, um aviso.
+- Mais → Planos e funcionalidades: tabela comparando Essencial, Pro e Premium (também em Ajustes e, resumida, na tela de fim do teste).
+- Mais → Como usar: 10 seções, incluindo "Seu teste grátis de 3 dias" e "Medir área".
+- Ao fim do teste o app trava numa tela com: "Quero contratar" (WhatsApp comercial 85 99203-7085 já com nome, CRECI e cidade do corretor) e "Baixar meus dados" (a cópia pode ser restaurada no app contratado).
+- A data de início fica gravada em 3 lugares do aparelho (armazenamento, banco interno e cookie) e vale a mais antiga; atrasar o relógio não estende o teste.
+  Limite: quem apagar TODOS os dados do navegador consegue recomeçar o teste. A marca d'água torna isso pouco útil. Trava definitiva só com a nuvem (Firebase).
+
+PUBLICAR (organização monolitos-digital, igual ao app do Fabio)
+1. github.com/organizations/monolitos-digital/repositories/new → nome: imovelcase-demo → Public → Create.
+2. Tela de envio: github.com/monolitos-digital/imovelcase-demo/upload/main → arrastar os 8 arquivos → Commit changes.
+3. Settings → Pages → Branch: main / (root) → Save. Em 1 a 3 minutos:
+   https://monolitos-digital.github.io/imovelcase-demo/
+   (depois: demo.imovelcase.com.br apontando para este repositório)
+
+ATUALIZAR
+sw.js "rede primeiro": basta enviar o novo index.html.
+
+O APP DO FABIO NÃO FOI ALTERADO.
